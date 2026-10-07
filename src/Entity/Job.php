@@ -50,6 +50,12 @@ class Job
     #[ORM\OneToMany(targetEntity: Application::class, mappedBy: 'id_job', orphanRemoval: true)]
     private Collection $applications;
 
+    #[ORM\Column]
+    private ?int $postal_code = null;
+
+    #[ORM\Column(length: 255)]
+    private ?string $city = null;
+
     public function __construct()
     {
         $this->saved_job = new ArrayCollection();
@@ -195,6 +201,30 @@ class Job
                 $application->setIdJob(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getPostalCode(): ?int
+    {
+        return $this->postal_code;
+    }
+
+    public function setPostalCode(int $postal_code): static
+    {
+        $this->postal_code = $postal_code;
+
+        return $this;
+    }
+
+    public function getCity(): ?string
+    {
+        return $this->city;
+    }
+
+    public function setCity(string $city): static
+    {
+        $this->city = $city;
 
         return $this;
     }
