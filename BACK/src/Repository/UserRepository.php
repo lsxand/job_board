@@ -33,7 +33,29 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $this->getEntityManager()->flush();
     }
 
-//    /**
+
+    public function registerUser(array $userData): void
+    {
+        try {
+            $user = new User();
+            $user->setEmail($userData['email']);
+            $user->setPassword(password_hash($userData['password'], PASSWORD_BCRYPT)); // Hash the password
+            $user->setFirstname($userData['firstname']);
+            $user->setLastname($userData['lastname']);
+            $user->setPhone($userData['phone'] ?? null);
+            $user->setAddress($userData['address'] ?? null);
+            $user->setPostalCode($userData['postal_code']);
+            $user->setCity($userData['city']);
+            $user->setGraduate($userData['graduate'] ?? null);
+
+            $this->getEntityManager()->persist($user);
+            $this->getEntityManager()->flush();
+
+        } catch (\Throwable $th) {
+            // Handle exceptions (e.g., log them)
+        }
+    }
+    //    /**
 //     * @return User[] Returns an array of User objects
 //     */
 //    public function findByExampleField($value): array
@@ -48,7 +70,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
 //        ;
 //    }
 
-//    public function findOneBySomeField($value): ?User
+    //    public function findOneBySomeField($value): ?User
 //    {
 //        return $this->createQueryBuilder('u')
 //            ->andWhere('u.exampleField = :val')
