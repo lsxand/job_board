@@ -64,6 +64,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToOne(cascade: ['persist', 'remove'])]
     private ?Company $id_company = null;
 
+    #[ORM\Column]
+    private array $role = [];
+
     public function __construct()
     {
         $this->applications = new ArrayCollection();
@@ -266,6 +269,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setIdCompany(?Company $id_company): static
     {
         $this->id_company = $id_company;
+
+        return $this;
+    }
+
+    public function getRole(): array
+    {
+        return $this->role;
+    }
+
+    public function setRole(array $role): static
+    {
+        $this->role = $role;
 
         return $this;
     }

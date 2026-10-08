@@ -1,25 +1,29 @@
 <?php
 
+
+namespace App\Service;
+
+
 use App\Entity\User;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class SecurityService
 {
     private UserRepository $userRepository;
-    private EntityManagerInterface $entityManager;
+    private UserPasswordHasherInterface $passwordHasher;
     public function __construct(
         UserRepository $userRepository,
-        EntityManagerInterface $entityManager
+        UserPasswordHasherInterface $passwordHasher
     ) {
         $this->userRepository = $userRepository;
-        $this->entityManager = $entityManager;
+        $this->passwordHasher = $passwordHasher;
     }
 
     public function registerUser(array $userData): bool
     {
         try {
-            dd($userData);
             // Check if the user already exists
             if ($this->userRepository->findOneBy(['email' => $userData['email']])) {
                 throw new \Exception('User with this email already exists.');
@@ -27,7 +31,7 @@ final class SecurityService
 
             $user = new User();
             $user->setEmail($userData['email']);
-            $user->setPassword(password_hash($userData['password'], PASSWORD_BCRYPT));
+            $user->setPassword($this->passwordHasher->hashPassword($user, $userData['password']));
             $user->setFirstname($userData['firstname']);
             $user->setLastname($userData['lastname']);
             $user->setPhone($userData['phone'] ?? null);
@@ -35,6 +39,7 @@ final class SecurityService
             $user->setPostalCode($userData['postal_code']);
             $user->setCity($userData['city']);
             $user->setGraduate($userData['graduate'] ?? null);
+            $user->setRoles(["ROLE_USER"]);
 
             $this->userRepository->registerUser($user);
             return true;

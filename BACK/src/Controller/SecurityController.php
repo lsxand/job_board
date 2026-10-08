@@ -2,7 +2,8 @@
 
 namespace App\Controller;
 
-use SecurityService;
+use App\Service\SecurityService;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -28,43 +29,30 @@ class SecurityController extends AbstractController
 
 
 
-
-
-
-
     #[Route(path: '/register', name: 'secu.register', methods: ['GET', 'POST'])]
-    public function register(AuthenticationUtils $authenticationUtils, SecurityService $securityService, Request $request): Response
+    public function register(
+        AuthenticationUtils $authenticationUtils,
+        SecurityService $securityService,
+        LoggerInterface $logger,
+        Request $request
+    ): Response 
     {
+        if (!$request->isMethod('POST')) {
+            return $this->render('security/register.html.twig', ['error' => null]);
+        }
         try {
-
             // get the login error if there is one
             $error = $authenticationUtils->getLastAuthenticationError();
-            // last username entered by the user
-            $lastUsername = $authenticationUtils->getLastUsername();
-
-
-
             if (!$securityService->registerUser($request->request->all())) {
-                return $this->render('security/register.html.twig', ['last_username' => $lastUsername, 'error' => $error]);
+                return $this->render('security/register.html.twig', ['error' => $error]);
             }
-
             return $this->redirectToRoute('secu.login');
-            // pas sur de ca ----------------------------
-            // pas sur de ca ----------------------------
 
         } catch (\Throwable $th) {
-            echo "Error: " . $th->getMessage();
-            return $this->render('security/register.html.twig', ['last_username' => $lastUsername, 'error' => $th->getMessage()]);
+            $logger->error('Error during user registration: ' . $th->getMessage(), ['exception' => $th]);
+            return $this->render('security/register.html.twig', ['error' => $error]);
         }
-
     }
-
-
-
-
-
-
-
 
 
 

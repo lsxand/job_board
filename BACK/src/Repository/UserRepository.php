@@ -36,7 +36,6 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
 
     public function registerUser(User $userData): void
     {
-        echo "Repo reached";
         $this->getEntityManager()->persist($userData);
         $this->getEntityManager()->flush();
     }
