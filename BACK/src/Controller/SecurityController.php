@@ -2,7 +2,9 @@
 
 namespace App\Controller;
 
+use SecurityService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
@@ -24,20 +26,47 @@ class SecurityController extends AbstractController
         return $this->render('security/login.html.twig', ['last_username' => $lastUsername, 'error' => $error]);
     }
 
+
+
+
+
+
+
     #[Route(path: '/register', name: 'secu.register', methods: ['GET', 'POST'])]
-    public function register(AuthenticationUtils $authenticationUtils): Response
+    public function register(AuthenticationUtils $authenticationUtils, SecurityService $securityService, Request $request): Response
     {
-        // if ($this->getUser()) {
-        //     return $this->redirectToRoute('target_path');
-        // }
+        try {
 
-        // get the login error if there is one
-        $error = $authenticationUtils->getLastAuthenticationError();
-        // last username entered by the user
-        $lastUsername = $authenticationUtils->getLastUsername();
+            // get the login error if there is one
+            $error = $authenticationUtils->getLastAuthenticationError();
+            // last username entered by the user
+            $lastUsername = $authenticationUtils->getLastUsername();
 
-        return $this->render('security/register.html.twig', ['last_username' => $lastUsername, 'error' => $error]);
+
+
+            if (!$securityService->registerUser($request->request->all())) {
+                return $this->render('security/register.html.twig', ['last_username' => $lastUsername, 'error' => $error]);
+            }
+
+            return $this->redirectToRoute('secu.login');
+            // pas sur de ca ----------------------------
+            // pas sur de ca ----------------------------
+
+        } catch (\Throwable $th) {
+            echo "Error: " . $th->getMessage();
+            return $this->render('security/register.html.twig', ['last_username' => $lastUsername, 'error' => $th->getMessage()]);
+        }
+
     }
+
+
+
+
+
+
+
+
+
 
     #[Route(path: '/logout', name: 'app_logout')]
     public function logout(): void

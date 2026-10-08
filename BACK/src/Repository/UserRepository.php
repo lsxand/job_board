@@ -34,26 +34,11 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     }
 
 
-    public function registerUser(array $userData): void
+    public function registerUser(User $userData): void
     {
-        try {
-            $user = new User();
-            $user->setEmail($userData['email']);
-            $user->setPassword(password_hash($userData['password'], PASSWORD_BCRYPT)); // Hash the password
-            $user->setFirstname($userData['firstname']);
-            $user->setLastname($userData['lastname']);
-            $user->setPhone($userData['phone'] ?? null);
-            $user->setAddress($userData['address'] ?? null);
-            $user->setPostalCode($userData['postal_code']);
-            $user->setCity($userData['city']);
-            $user->setGraduate($userData['graduate'] ?? null);
-
-            $this->getEntityManager()->persist($user);
-            $this->getEntityManager()->flush();
-
-        } catch (\Throwable $th) {
-            // Handle exceptions (e.g., log them)
-        }
+        echo "Repo reached";
+        $this->getEntityManager()->persist($userData);
+        $this->getEntityManager()->flush();
     }
     //    /**
 //     * @return User[] Returns an array of User objects
