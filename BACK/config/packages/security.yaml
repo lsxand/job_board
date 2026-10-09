@@ -19,9 +19,9 @@ security:
         main:
             lazy: true
             provider: app_user_provider
-            custom_authenticator: App\Security\AppAuthAuthenticator
+            custom_authenticator: App\Security\AppAuthenticator
             logout:
-                path: app_logout
+                path: secu.logout
                 # where to redirect after logout
                 # target: app_any_route
 
