@@ -1,57 +1,261 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Log in!{% endblock %}
+{% block title %}Inscription - JobBoard{% endblock %}
 
 {% block body %}
-    <form action="/register" method="post">
+
+<section class="auth-section">
+
+    <div class="auth-card register-card">
+
+        <div class="auth-heading">
+
+            <h1>Créer votre compte</h1>
+
+            <p>
+                Rejoignez JobBoard en quelques étapes.
+            </p>
+
+        </div>
+
         {% if error %}
-            <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-        {% endif %}
-        
-        {% if app.user %}
-            <div class="mb-3">
-                You are logged in as {{ app.user.userIdentifier }}, <a href="{{ logout_path() }}">Logout</a>
+            <div class="alert">
+                {{ error.messageKey|trans(error.messageData, 'security') }}
             </div>
         {% endif %}
 
-        <h1 class="h3 mb-3 font-weight-normal">Registration</h1>
+        <form method="post" data-auth-form="register">
 
-            <label for="inputEmail">Email</label>
-            <input type="email" name="email" id="inputEmail" class="form-control" autocomplete="email" required autofocus>
-            <label for="inputPassword">Password</label>
-            <input type="password" name="password" id="inputPassword" class="form-control" autocomplete="current-password" required>
-            <label for="inputFirstname">Firstname</label>
-            <input type="text" name="firstname" id="inputFirstname" class="form-control" required>
-            <label for="inputLastname">Lastname</label>
-            <input type="text" name="lastname" id="inputLastname" class="form-control" required>
-            <label for="inputGraduate">Graduate</label>
-            <select name="graduate" id="inputGraduate" class="form-control">
-                <option value="">Select your graduate</option>
-                <option value="bac">BAC</option>
-                <option value="licence">Licence</option>
-            </select>
-            <label for="inputPhone">Phone</label>
-            <input type="tel" name="phone" id="inputPhone" class="form-control">
-            <label for="inputAddress">Address</label>
-            <input type="text" name="address" id="inputAddress" class="form-control">
-            <label for="inputPostalCode">Postal Code</label>
-            <input type="text" name="postal_code" id="inputPostalCode" class="form-control" required>
-            <label for="inputCity">City</label>
-            <input type="text" name="city" id="inputCity" class="form-control" required>
-            <div class="checkbox mb-3">
-                <label>
-                    <input type="checkbox" name="_remember_me"> Remember me
-                </label>
-                <label>
-                    <input type="checkbox" name="_agree_terms" required> I agree to the terms and conditions
-                </label>
+            <div class="form-grid">
+
+                {# NOM #}
+                <div class="form-group">
+
+                    <label for="inputLastname">
+                        Nom
+                    </label>
+
+                    <input
+                        type="text"
+                        id="inputLastname"
+                        name="lastname"
+                        class="form-control"
+                        placeholder="Dupont"
+                        autocomplete="family-name"
+                        required
+                    >
+
+                </div>
+
+                {# PRÉNOM #}
+                <div class="form-group">
+
+                    <label for="inputFirstname">
+                        Prénom
+                    </label>
+
+                    <input
+                        type="text"
+                        id="inputFirstname"
+                        name="firstname"
+                        class="form-control"
+                        placeholder="Jean"
+                        autocomplete="given-name"
+                        required
+                    >
+
+                </div>
+
+                {# TÉLÉPHONE #}
+                <div class="form-group">
+
+                    <label for="inputPhone">
+                        Numéro de téléphone
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="inputPhone"
+                        name="phone"
+                        class="form-control"
+                        placeholder="06 00 00 00 00"
+                        autocomplete="tel"
+                    >
+
+                </div>
+
+                {# EMAIL #}
+                <div class="form-group">
+
+                    <label for="inputEmail">
+                        E-mail
+                    </label>
+
+                    <input
+                        type="email"
+                        id="inputEmail"
+                        name="email"
+                        class="form-control"
+                        placeholder="jean@email.com"
+                        autocomplete="email"
+                        required
+                    >
+
+                </div>
+
+                {# ADRESSE #}
+                <div class="form-group">
+
+                    <label for="inputAddress">
+                        Adresse
+                    </label>
+
+                    <input
+                        type="text"
+                        id="inputAddress"
+                        name="address"
+                        class="form-control"
+                        placeholder="12 rue de Rennes"
+                        autocomplete="street-address"
+                    >
+
+                </div>
+
+                {# MOT DE PASSE #}
+                <div class="form-group">
+
+                    <label for="inputPassword">
+                        Mot de passe
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="inputPassword"
+                            name="password"
+                            class="form-control"
+                            placeholder="••••••••••"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            aria-label="Afficher le mot de passe"
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"
+                                />
+
+                                <circle
+                                    cx="12"
+                                    cy="12"
+                                    r="3"
+                                />
+                            </svg>
+                        </button>
+
+                    </div>
+
+                </div>
+
             </div>
-            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('register') }}">
-            <button class="btn btn-lg btn-primary" type="submit">
-                Sign up
+
+
+            {# TYPE DE COMPTE #}
+
+            <div class="account-type">
+
+                <p class="account-type-label">
+                    Vous êtes :
+                </p>
+
+                <div class="account-type-options">
+
+                    <button
+                        type="button"
+                        class="account-type-option active"
+                        data-role="candidate"
+                    >
+                        <span class="radio-dot"></span>
+                        Candidat
+                    </button>
+
+                    <button
+                        type="button"
+                        class="account-type-option"
+                        data-role="company"
+                    >
+                        <span class="radio-dot"></span>
+                        Entreprise
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            {# CONDITIONS #}
+
+            <label class="terms-checkbox">
+
+                <input
+                    type="checkbox"
+                    name="_agree_terms"
+                    required
+                >
+
+                <span>
+                    J'accepte les CGU et la politique de confidentialité.
+                </span>
+
+            </label>
+
+            <p class="terms-info">
+                En créant votre compte, vous acceptez nos conditions d'utilisation.
+            </p>
+
+
+            {# CSRF #}
+
+            <input
+                type="hidden"
+                name="_csrf_token"
+                value="{{ csrf_token('authenticate') }}"
+            >
+
+            {# CHAMPS TEMPORAIRES POUR LE BACK EXISTANT #}
+
+            <input
+                type="hidden"
+                name="postal_code"
+                value="0"
+            >
+
+            <input
+                type="hidden"
+                name="city"
+                value=""
+            >
+
+
+            <button
+                class="btn register-button"
+                type="submit"
+            >
+                Créer mon compte
             </button>
-        
 
+        </form>
 
-    </form>
+    </div>
+
+</section>
+
 {% endblock %}

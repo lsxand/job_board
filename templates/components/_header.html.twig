@@ -1,0 +1,35 @@
+<header class="site-header">
+    <div class="container header-content">
+
+        <a href="{{ path('secu.login') }}" class="logo">
+            JobBoard
+        </a>
+
+        <nav class="main-nav">
+
+            {% if app.user %}
+
+                <span class="user-name">
+                    Bonjour {{ app.user.userIdentifier }}
+                </span>
+
+                <a href="{{ logout_path() }}" class="nav-link">
+                    Déconnexion
+                </a>
+
+            {% else %}
+
+                <a href="{{ path('secu.login') }}" class="nav-link">
+                    Connexion
+                </a>
+
+                <a href="{{ path('secu.register') }}" class="nav-link nav-link-primary">
+                    Inscription
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+    </div>
+</header>
