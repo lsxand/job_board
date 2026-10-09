@@ -9,6 +9,7 @@
 /vendor/
 .devcontainer/
 .github/
+templates/
 ###< symfony/framework-bundle ###
 
 

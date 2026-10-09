@@ -12,6 +12,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: '`user`')]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
+
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
@@ -62,7 +63,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $graduate = null;
 
     #[ORM\OneToOne(cascade: ['persist', 'remove'])]
-    private ?Company $id_company = null;
+    private ?Company $company = null;
 
     public function __construct()
     {
@@ -140,7 +141,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $data = (array) $this;
         $data["\0" . self::class . "\0password"] = hash('crc32c', $this->password);
-        
+
         return $data;
     }
 
@@ -260,12 +261,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getIdCompany(): ?Company
     {
-        return $this->id_company;
+        return $this->company;
     }
 
     public function setIdCompany(?Company $id_company): static
     {
-        $this->id_company = $id_company;
+        $this->company = $id_company;
 
         return $this;
     }
