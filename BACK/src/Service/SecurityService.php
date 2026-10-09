@@ -6,7 +6,6 @@ namespace App\Service;
 
 use App\Entity\User;
 use App\Repository\UserRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class SecurityService
@@ -46,6 +45,20 @@ final class SecurityService
         } catch (\Throwable $th) {
             throw $th;
         }
+    }
+
+    public function loginUser(array $formData): ?User
+    {
+        $user = $this->userRepository->findOneBy(['email' => $formData["email"]]);
+
+        if (!$user) {
+            return null;
+        }
+
+        if ($this->passwordHasher->isPasswordValid($user, $formData["password"])) {
+            return $user;
+        }
+        return null;
     }
 
 }

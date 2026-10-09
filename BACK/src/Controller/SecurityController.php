@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Form\LoginType;
 use App\Service\SecurityService;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -12,8 +13,8 @@ use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
 class SecurityController extends AbstractController
 {
-    #[Route(path: '/login', name: 'secu.login')]
-    public function login(AuthenticationUtils $authenticationUtils): Response
+    #[Route(path: '/login', name: 'secu.login', methods: ['GET', 'POST'])]
+    public function login(AuthenticationUtils $authenticationUtils, Request $request, SecurityService $securityService): Response
     {
         // if ($this->getUser()) {
         //     return $this->redirectToRoute('target_path');
@@ -21,10 +22,29 @@ class SecurityController extends AbstractController
 
         // get the login error if there is one
         $error = $authenticationUtils->getLastAuthenticationError();
-        // last username entered by the user
-        $lastUsername = $authenticationUtils->getLastUsername();
 
-        return $this->render('security/login.html.twig', ['last_username' => $lastUsername, 'error' => $error]);
+        if (!$request->isMethod('POST')) {
+            return $this->render('security/login.html.twig', ["error" => $error]);
+        }
+
+        // $email = $request->request->get('email');
+        // $password = $request->request->get('password');
+        // $user = $securityService->loginUser($email, $password);
+        // if (!$user) {
+        //     return $this->render('security/login.html.twig', ["error" => $error]);
+        // }
+
+        $form = $this->createForm(LoginType::class);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $user = $securityService->loginUser($form->getData());
+            if (!$user) {
+                return $this->render('security/login.html.twig', ['error'=> $error]);
+            }
+            return $this->render('user/index.html.twig', ['error' => $error]);
+        }
+        return $this->render('security/login.html.twig', ['error' => $error]);
     }
 
 
@@ -35,8 +55,7 @@ class SecurityController extends AbstractController
         SecurityService $securityService,
         LoggerInterface $logger,
         Request $request
-    ): Response 
-    {
+    ): Response {
         if (!$request->isMethod('POST')) {
             return $this->render('security/register.html.twig', ['error' => null]);
         }
@@ -56,7 +75,7 @@ class SecurityController extends AbstractController
 
 
 
-    #[Route(path: '/logout', name: 'app_logout')]
+    #[Route(path: '/logout', name: 'secu.logout')]
     public function logout(): void
     {
         throw new \LogicException('This method can be blank - it will be intercepted by the logout key on your firewall.');

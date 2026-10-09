@@ -8,7 +8,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class UserController extends AbstractController
 {
-    #[Route('/profile', name: 'app_user',methods: ['GET','POST','PUT','DELETE','PATCH'])]
+    #[Route('/profile', name: 'user.home',methods: ['GET','POST','PUT','DELETE','PATCH'])]
     public function index(): Response
     {
         return $this->render('user/index.html.twig', [
