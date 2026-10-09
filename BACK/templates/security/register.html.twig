@@ -3,11 +3,11 @@
 {% block title %}Log in!{% endblock %}
 
 {% block body %}
-    <form method="post">
+    <form action="/register" method="post">
         {% if error %}
             <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
         {% endif %}
-
+        
         {% if app.user %}
             <div class="mb-3">
                 You are logged in as {{ app.user.userIdentifier }}, <a href="{{ logout_path() }}">Logout</a>
@@ -15,43 +15,43 @@
         {% endif %}
 
         <h1 class="h3 mb-3 font-weight-normal">Registration</h1>
-        <label for="inputEmail">Email</label>
-        <input type="email" name="email" id="inputEmail" class="form-control" autocomplete="email" required autofocus>
-        <label for="inputPassword">Password</label>
-        <input type="password" name="password" id="inputPassword" class="form-control" autocomplete="current-password" required>
-        <label for="inputFirstname">Firstname</label>
-        <input type="text" name="firstname" id="inputFirstname" class="form-control" required>
-        <label for="inputLastname">Lastname</label>
-        <input type="text" name="lastname" id="inputLastname" class="form-control" required>
-        <label for="inputGraduate">Graduate</label>
-        <select name="graduate" id="inputGraduate" class="form-control">
-            <option value="">Select your graduate</option>
-            <option value="bac">BAC</option>
-            <option value="licence">Licence</option>
-        </select>
-        <label for="inputPhone">Phone</label>
-        <input type="tel" name="phone" id="inputPhone" class="form-control">
-        <label for="inputAddress">Address</label>
-        <input type="text" name="address" id="inputAddress" class="form-control">
-        <label for="inputPostalCode">Postal Code</label>
-        <input type="text" name="postal_code" id="inputPostalCode" class="form-control" required>
-        <label for="inputCity">City</label>
-        <input type="text" name="city" id="inputCity" class="form-control" required>
+
+            <label for="inputEmail">Email</label>
+            <input type="email" name="email" id="inputEmail" class="form-control" autocomplete="email" required autofocus>
+            <label for="inputPassword">Password</label>
+            <input type="password" name="password" id="inputPassword" class="form-control" autocomplete="current-password" required>
+            <label for="inputFirstname">Firstname</label>
+            <input type="text" name="firstname" id="inputFirstname" class="form-control" required>
+            <label for="inputLastname">Lastname</label>
+            <input type="text" name="lastname" id="inputLastname" class="form-control" required>
+            <label for="inputGraduate">Graduate</label>
+            <select name="graduate" id="inputGraduate" class="form-control">
+                <option value="">Select your graduate</option>
+                <option value="bac">BAC</option>
+                <option value="licence">Licence</option>
+            </select>
+            <label for="inputPhone">Phone</label>
+            <input type="tel" name="phone" id="inputPhone" class="form-control">
+            <label for="inputAddress">Address</label>
+            <input type="text" name="address" id="inputAddress" class="form-control">
+            <label for="inputPostalCode">Postal Code</label>
+            <input type="text" name="postal_code" id="inputPostalCode" class="form-control" required>
+            <label for="inputCity">City</label>
+            <input type="text" name="city" id="inputCity" class="form-control" required>
+            <div class="checkbox mb-3">
+                <label>
+                    <input type="checkbox" name="_remember_me"> Remember me
+                </label>
+                <label>
+                    <input type="checkbox" name="_agree_terms" required> I agree to the terms and conditions
+                </label>
+            </div>
+            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('register') }}">
+            <button class="btn btn-lg btn-primary" type="submit">
+                Sign up
+            </button>
+        
 
 
-        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
-
-        <div class="checkbox mb-3">
-            <label>
-                <input type="checkbox" name="_remember_me"> Remember me
-            </label>
-            <label>
-                <input type="checkbox" name="_agree_terms" required> I agree to the terms and conditions
-            </label>
-        </div>
-
-        <button class="btn btn-lg btn-primary" type="submit">
-            Sign up
-        </button>
     </form>
 {% endblock %}

@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Form\LoginType;
+use App\Form\RegisterType;
 use App\Service\SecurityService;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -14,11 +15,12 @@ use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 class SecurityController extends AbstractController
 {
     #[Route(path: '/login', name: 'secu.login', methods: ['GET', 'POST'])]
-    public function login(AuthenticationUtils $authenticationUtils, Request $request, SecurityService $securityService): Response
-    {
-        // if ($this->getUser()) {
-        //     return $this->redirectToRoute('target_path');
-        // }
+    public function login(
+        AuthenticationUtils $authenticationUtils,
+        Request $request,
+        SecurityService $securityService,
+        LoggerInterface $logger
+    ): Response {
 
         // get the login error if there is one
         $error = $authenticationUtils->getLastAuthenticationError();
@@ -27,22 +29,20 @@ class SecurityController extends AbstractController
             return $this->render('security/login.html.twig', ["error" => $error]);
         }
 
-        // $email = $request->request->get('email');
-        // $password = $request->request->get('password');
-        // $user = $securityService->loginUser($email, $password);
-        // if (!$user) {
-        //     return $this->render('security/login.html.twig', ["error" => $error]);
-        // }
 
         $form = $this->createForm(LoginType::class);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $user = $securityService->loginUser($form->getData());
-            if (!$user) {
-                return $this->render('security/login.html.twig', ['error'=> $error]);
+            try {
+                $user = $securityService->loginUser($form->getData());
+                if ($user) {
+                    return $this->render('user/index.html.twig', ['error' => $error]);
+                }
+            } catch (\Throwable $th) {
+                $logger->error('Error during user login: ' . $th->getMessage(), ['exception' => $th]);
+                return $this->render('security/login.html.twig', ['error' => $error]);
             }
-            return $this->render('user/index.html.twig', ['error' => $error]);
         }
         return $this->render('security/login.html.twig', ['error' => $error]);
     }
@@ -51,7 +51,6 @@ class SecurityController extends AbstractController
 
     #[Route(path: '/register', name: 'secu.register', methods: ['GET', 'POST'])]
     public function register(
-        AuthenticationUtils $authenticationUtils,
         SecurityService $securityService,
         LoggerInterface $logger,
         Request $request
@@ -59,17 +58,17 @@ class SecurityController extends AbstractController
         if (!$request->isMethod('POST')) {
             return $this->render('security/register.html.twig', ['error' => null]);
         }
+        if (!$this->isCsrfTokenValid('register', $request->request->get('_csrf_token'))) {
+            throw $this->createAccessDeniedException('Token CSRF invalide.');
+        }
         try {
-            // get the login error if there is one
-            $error = $authenticationUtils->getLastAuthenticationError();
-            if (!$securityService->registerUser($request->request->all())) {
-                return $this->render('security/register.html.twig', ['error' => $error]);
+            if ($securityService->registerUser($request->request->all())) {
+                return $this->redirectToRoute('secu.login');
             }
-            return $this->redirectToRoute('secu.login');
-
+            return $this->redirect($this->generateUrl('secu.register'));
         } catch (\Throwable $th) {
             $logger->error('Error during user registration: ' . $th->getMessage(), ['exception' => $th]);
-            return $this->render('security/register.html.twig', ['error' => $error]);
+            return $this->render('security/register.html.twig');
         }
     }
 

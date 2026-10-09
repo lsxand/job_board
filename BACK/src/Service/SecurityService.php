@@ -20,24 +20,24 @@ final class SecurityService
         $this->passwordHasher = $passwordHasher;
     }
 
-    public function registerUser(array $userData): bool
+    public function registerUser($formData): bool
     {
         try {
             // Check if the user already exists
-            if ($this->userRepository->findOneBy(['email' => $userData['email']])) {
+            if ($this->userRepository->findOneBy(['email' => $formData['email']])) {
                 throw new \Exception('User with this email already exists.');
             }
 
             $user = new User();
-            $user->setEmail($userData['email']);
-            $user->setPassword($this->passwordHasher->hashPassword($user, $userData['password']));
-            $user->setFirstname($userData['firstname']);
-            $user->setLastname($userData['lastname']);
-            $user->setPhone($userData['phone'] ?? null);
-            $user->setAddress($userData['address'] ?? null);
-            $user->setPostalCode($userData['postal_code']);
-            $user->setCity($userData['city']);
-            $user->setGraduate($userData['graduate'] ?? null);
+            $user->setEmail($formData['email']);
+            $user->setPassword($this->passwordHasher->hashPassword($user, $formData['password']));
+            $user->setFirstname($formData['firstname']);
+            $user->setLastname($formData['lastname']);
+            $user->setPhone($formData['phone'] ?? null);
+            $user->setAddress($formData['address'] ?? null);
+            $user->setPostalCode($formData['postal_code']);
+            $user->setCity($formData['city']);
+            $user->setGraduate($formData['graduate'] ?? null);
             $user->setRoles(["ROLE_USER"]);
 
             $this->userRepository->registerUser($user);
