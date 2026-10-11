@@ -16,6 +16,11 @@ class CompanyRepository extends ServiceEntityRepository
         parent::__construct($registry, Company::class);
     }
 
+    public function registerCompany(Company $company): void {
+        $this->getEntityManager()->persist($company);
+        $this->getEntityManager()->flush();
+    }
+
 //    /**
 //     * @return Company[] Returns an array of Company objects
 //     */

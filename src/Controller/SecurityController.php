@@ -36,6 +36,10 @@ class SecurityController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             try {
                 $user = $securityService->loginUser($form->getData());
+                // if ($user && $user->getIdCompany()->getId() !== null) {
+                //     return $this->render('company/index.htlm.twig', ['controller_name' => "On company dashboard"]);
+                //     return $this->render("company/index.html.twig");
+                // }
                 if ($user) {
                     return $this->render('user/index.html.twig', ['error' => $error]);
                 }
@@ -50,7 +54,7 @@ class SecurityController extends AbstractController
 
 
     #[Route(path: '/register', name: 'secu.register', methods: ['GET', 'POST'])]
-    public function register(
+    public function registerUser(
         SecurityService $securityService,
         LoggerInterface $logger,
         Request $request
@@ -62,13 +66,22 @@ class SecurityController extends AbstractController
             throw $this->createAccessDeniedException('Token CSRF invalide.');
         }
         try {
-            if ($securityService->registerUser($request->request->all())) {
-                return $this->redirectToRoute('secu.login');
+
+            $siret = $request->request->get('siret');
+            if (!isset($siret)) {
+                if ($securityService->registerUser($request->request->all())) {
+                    return $this->redirectToRoute('secu.login');
+                }
+                return $this->redirect($this->generateUrl('secu.register'));
             }
-            return $this->redirect($this->generateUrl('secu.register'));
+
+            if ($securityService->registerCompany($request->request->all())) {
+                return $this->redirectToRoute('company.index');
+            }
+            return $this->redirectToRoute('secu.login');
         } catch (\Throwable $th) {
             $logger->error('Error during user registration: ' . $th->getMessage(), ['exception' => $th]);
-            return $this->render('security/register.html.twig');
+            return $this->render('security/register.html.twig', ['error' => $th->getMessage()]);
         }
     }
 
