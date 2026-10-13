@@ -1,14 +1,11 @@
 <header class="site-header">
     <div class="container header-content">
-
-        <a href="{{ path('secu.login') }}" class="logo">
+        <a href="{{ path('job.index') }}" class="logo" aria-label="JobBoard - Accueil">
             JobBoard
         </a>
 
-        <nav class="main-nav">
-
-            {% if app.user %}
-
+        {% if app.user %}
+            <nav class="main-nav" aria-label="Navigation utilisateur">
                 <span class="user-name">
                     Bonjour {{ app.user.userIdentifier }}
                 </span>
@@ -16,20 +13,9 @@
                 <a href="{{ logout_path() }}" class="nav-link">
                     Déconnexion
                 </a>
-
-            {% else %}
-
-                <a href="{{ path('secu.login') }}" class="nav-link">
-                    Connexion
-                </a>
-
-                <a href="{{ path('secu.register') }}" class="nav-link nav-link-primary">
-                    Inscription
-                </a>
-
-            {% endif %}
-
-        </nav>
-
+            </nav>
+        {% else %}
+            {% include 'components/_burger_guest.html.twig' %}
+        {% endif %}
     </div>
 </header>

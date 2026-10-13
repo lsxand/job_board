@@ -1,0 +1,88 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Offres d'emploi — JobBoard{% endblock %}
+
+{% block body %}
+<section class="jobs-hero">
+    <div class="container">
+        <p class="eyebrow">JOBBOARD · CANDIDATS & ENTREPRISES</p>
+
+        <h1>Trouvez le poste qui vous correspond.</h1>
+
+        <p class="hero-description">
+            Explorez les opportunités professionnelles et donnez un nouvel
+            élan à votre carrière.
+        </p>
+
+        <form class="job-search-form" action="{{ path('job.index') }}" method="get">
+            <div class="search-field">
+                <label for="keyword">Métier ou mots-clés</label>
+                <input
+                    type="search"
+                    id="keyword"
+                    name="keyword"
+                    placeholder="Ex. : développeur web"
+                    value="{{ app.request.query.get('keyword', '') }}"
+                >
+            </div>
+
+            <div class="search-field">
+                <label for="city">Ville</label>
+                <input
+                    type="text"
+                    id="city"
+                    name="city"
+                    placeholder="Ex. : Rennes"
+                    value="{{ app.request.query.get('city', '') }}"
+                >
+            </div>
+
+            <button type="submit" class="search-submit">
+                Rechercher
+            </button>
+        </form>
+    </div>
+</section>
+
+<section class="container jobs-results">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">LES OPPORTUNITÉS</p>
+            <h2>Offres d'emploi</h2>
+        </div>
+        <span class="results-label">Résultats</span>
+    </div>
+
+    <div class="jobs-layout{% if app.user %} jobs-layout-authenticated{% endif %}">
+        {% if app.user %}
+            <aside class="jobs-filters" aria-label="Filtres de recherche">
+                <div class="jobs-filters-heading">
+                    <h3>Filtres</h3>
+                    <button type="button" class="filters-reset" disabled>
+                        Réinitialiser
+                    </button>
+                </div>
+
+                <p class="filters-placeholder">
+                    Les filtres seront disponibles lorsque les offres
+                    et leurs critères seront connectés à la base de données.
+                </p>
+
+                <div id="job-filters">
+                    {# Emplacement réservé aux futurs filtres #}
+                </div>
+            </aside>
+        {% endif %}
+
+        <div class="job-list" id="job-list" aria-live="polite">
+            <div class="empty-state">
+                <h3>Les opportunités arrivent bientôt</h3>
+                <p>
+                    Les offres seront affichées ici dès que la recherche sera
+                    connectée aux données du projet.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
