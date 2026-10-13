@@ -39,7 +39,7 @@ class SecurityController extends AbstractController
         try {
 
             $siret = $request->request->get('siret');
-            if (!isset($siret)) {
+            if (empty($siret)) {
                 if ($securityService->registerUser($request->request->all())) {
                     return $this->redirectToRoute('secu.login');
                 }
@@ -47,7 +47,7 @@ class SecurityController extends AbstractController
             }
 
             if ($securityService->registerCompany($request->request->all())) {
-                return $this->redirectToRoute('company.index');
+                return $this->redirectToRoute('app_company_index');
             }
             return $this->redirectToRoute('secu.login');
         } catch (\Throwable $th) {
