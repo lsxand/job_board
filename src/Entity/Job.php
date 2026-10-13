@@ -156,12 +156,12 @@ class Job
         return $this;
     }
 
-    public function getIdCompany(): ?Company
+    public function getCompany(): ?Company
     {
         return $this->id_company;
     }
 
-    public function setIdCompany(?Company $id_company): static
+    public function setCompany(?Company $id_company): static
     {
         $this->id_company = $id_company;
 

@@ -86,7 +86,7 @@ final class SecurityService
                 $user->setCity($formData['city']);
                 $user->setGraduate($formData['graduate'] ?? null);
                 $user->setRoles(["ROLE_COMPANY"]);
-                $user->setIdCompany($registered_company);
+                $user->setCompany($registered_company);
 
                 $this->userRepository->registerUser($user);
             });

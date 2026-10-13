@@ -259,12 +259,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getIdCompany(): ?Company
+    public function getCompany(): ?Company
     {
         return $this->company;
     }
 
-    public function setIdCompany(?Company $id_company): static
+    public function setCompany(?Company $id_company): static
     {
         $this->company = $id_company;
 
