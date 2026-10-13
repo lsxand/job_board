@@ -25,6 +25,7 @@ final class ApplicationController extends AbstractController
     }
 
     #[Route('/new', name: 'app_application_new', methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_USER')]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $application = new Application();
@@ -52,23 +53,23 @@ final class ApplicationController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/edit', name: 'app_application_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Application $application, EntityManagerInterface $entityManager): Response
-    {
-        $form = $this->createForm(ApplicationType::class, $application);
-        $form->handleRequest($request);
+    // #[Route('/{id}/edit', name: 'app_application_edit', methods: ['GET', 'POST'])]
+    // public function edit(Request $request, Application $application, EntityManagerInterface $entityManager): Response
+    // {
+    //     $form = $this->createForm(ApplicationType::class, $application);
+    //     $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->flush();
+    //     if ($form->isSubmitted() && $form->isValid()) {
+    //         $entityManager->flush();
 
-            return $this->redirectToRoute('app_application_index', [], Response::HTTP_SEE_OTHER);
-        }
+    //         return $this->redirectToRoute('app_application_index', [], Response::HTTP_SEE_OTHER);
+    //     }
 
-        return $this->render('application/edit.html.twig', [
-            'application' => $application,
-            'form' => $form,
-        ]);
-    }
+    //     return $this->render('application/edit.html.twig', [
+    //         'application' => $application,
+    //         'form' => $form,
+    //     ]);
+    // }
 
     #[Route('/{id}', name: 'app_application_delete', methods: ['POST'])]
     public function delete(Request $request, Application $application, EntityManagerInterface $entityManager): Response
