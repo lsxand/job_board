@@ -6,10 +6,13 @@ use App\Entity\User;
 use App\Form\UserType;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Exception;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/user')]
@@ -34,29 +37,58 @@ final class UserController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_user_show', methods: ['GET'])]
-    public function show(User $user): Response
+    public function show(User $user, TokenInterface $token, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
     {
-        return $this->render('user/show.html.twig', [
-            'user' => $user,
-        ]);
+        try {
+            $userIdentifier = $token->getUserIdentifier();
+            $tokenUser = $entityManager->getRepository(User::class)->findOneBy(['email' => $userIdentifier]);
+            if (!$user instanceof User) {
+                throw new Exception("Error Processing Request", 1);
+            }
+
+            if ($user->getId() !== $tokenUser->getId()) {
+                throw new Exception("Acces denied: Other user profile", 1);
+            }
+
+            return $this->render('user/show.html.twig', [
+                'user' => $user,
+            ]);
+        } catch (\Throwable $th) {
+            $logger->error($th->getMessage());
+            return $this->redirectToRoute('app_user_show', ['id' => $tokenUser->getId()]);
+        }
     }
 
     #[Route('/{id}/edit', name: 'app_user_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, User $user, EntityManagerInterface $entityManager): Response
+    public function edit(Request $request, User $user, EntityManagerInterface $entityManager, TokenInterface $token, LoggerInterface $logger): Response
     {
-        $form = $this->createForm(UserType::class, $user);
-        $form->handleRequest($request);
+        try {
+            $userIdentifier = $token->getUserIdentifier();
+            $tokenUser = $entityManager->getRepository(User::class)->findOneBy(['email' => $userIdentifier]);
+            if (!$user instanceof User) {
+                throw new Exception("Error Processing Request", 1);
+            }
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->flush();
+            if ($user->getId() !== $tokenUser->getId()) {
+                throw new Exception("Acces denied: Other user profile", 1);
+            }
+            $form = $this->createForm(UserType::class, $user);
+            $form->handleRequest($request);
 
-            return $this->redirectToRoute('app_user_index', [], Response::HTTP_SEE_OTHER);
+            if ($form->isSubmitted() && $form->isValid()) {
+                $entityManager->flush();
+
+                return $this->redirectToRoute('app_user_index');
+            }
+
+            return $this->render('user/edit.html.twig', [
+                'user' => $user,
+                'form' => $form,
+            ]);
+        } catch (\Throwable $th) {
+            $logger->error($th->getMessage());
+            return $this->redirectToRoute('app_user_edit', ['id' => $tokenUser->getId()]);
         }
-
-        return $this->render('user/edit.html.twig', [
-            'user' => $user,
-            'form' => $form,
-        ]);
     }
 
     #[Route('/{id}', name: 'app_user_delete', methods: ['POST'])]

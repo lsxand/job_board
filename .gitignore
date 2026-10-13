@@ -9,7 +9,9 @@
 /vendor/
 .devcontainer/
 .github/
-templates/
+templates/company/index.html.twig
+templates/job/index.html.twig
+templates/user/index.html.twig
 ###< symfony/framework-bundle ###
 
 
