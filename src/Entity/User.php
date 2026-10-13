@@ -54,7 +54,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $address = null;
 
     #[ORM\Column]
-    private ?int $postal_code = null;
+    private ?string $postal_code = null;
 
     #[ORM\Column(length: 255)]
     private ?string $city = null;
