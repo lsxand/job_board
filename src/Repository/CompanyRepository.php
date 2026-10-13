@@ -45,4 +45,26 @@ class CompanyRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+
+
+
+
+
+
+
+    /**
+     * Récupère les entreprises triées par nom
+     * avec leurs offres chargées dans la même requête.
+     *
+     * @return Company[]
+     */
+    // public function findAllOrderedByNameWithJobs(): array
+    // {
+    //     return $this->createQueryBuilder('c')
+    //         ->leftJoin('c.jobs', 'j')
+    //         ->addSelect('j')
+    //         ->orderBy('c.name', 'ASC')
+    //         ->getQuery()
+    //         ->getResult();
+    // }
 }

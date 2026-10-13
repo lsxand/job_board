@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}À propos — JobBoard{% endblock %}
+
+{% block body %}
+<section class="container">
+    <h1>À propos de JobBoard</h1>
+
+    <p>
+        JobBoard facilite la rencontre entre les candidats et les entreprises.
+        Notre objectif est de rendre la recherche d'emploi plus simple et
+        de permettre aux entreprises de trouver les profils qui leur correspondent.
+    </p>
+
+    <nav aria-label="Liens utiles">
+        <a href="{{ path('job.index') }}">Découvrir les offres</a>
+        <a href="{{ path('company.public_index') }}">Découvrir les entreprises</a>
+        <a href="{{ path('secu.login') }}">Se connecter</a>
+        <a href="{{ path('secu.register') }}">Créer un compte</a>
+    </nav>
+</section>
+{% endblock %}

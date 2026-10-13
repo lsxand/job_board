@@ -1,20 +1,44 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="fr">
 
-        <title>{% block title %}Bienvenue !{% endblock %}</title>
+<head>
 
-        {% block stylesheets %}
-        {% endblock %}
+    <meta charset="UTF-8">
 
-        {% block javascripts %}
-        {% endblock %}
-    </head>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-    <body>
+    <title>
+        {% block title %}JobBoard{% endblock %}
+    </title>
+
+    <link rel="stylesheet" href="/css/app.css">
+
+    {% block stylesheets %}
+    {% endblock %}
+
+</head>
+
+<body>
+
+    {% include 'components/_header.html.twig' %}
+
+    <main class="main-content">
+
         {% block body %}
         {% endblock %}
-    </body>
+
+    </main>
+
+    {% include 'components/_footer.html.twig' %}
+
+    <script src="/js/auth.js"></script>
+
+    {% block javascripts %}
+    {% endblock %}
+
+</body>
+
 </html>
