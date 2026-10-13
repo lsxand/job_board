@@ -8,7 +8,21 @@
     <p>Explorez les entreprises et découvrez leurs opportunités professionnelles.</p>
 
     <div class="company-list" id="company-list">
-        <p class="empty-state">Les entreprises seront affichées ici.</p>
+        {% for company in companies %}
+            <article class="company-card">
+                <h2>{{ company.name }}</h2>
+
+                {% if company.description %}
+                    <p>{{ company.description }}</p>
+                {% else %}
+                    <p>Découvrez les offres de cette entreprise.</p>
+                {% endif %}
+
+                <p>{{ company.jobs|length }} offre{{ company.jobs|length > 1 ? 's' : '' }}</p>
+            </article>
+        {% else %}
+            <p class="empty-state">Aucune entreprise disponible pour le moment.</p>
+        {% endfor %}
     </div>
 </section>
 {% endblock %}

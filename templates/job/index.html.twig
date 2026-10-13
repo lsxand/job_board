@@ -22,7 +22,7 @@
                     id="keyword"
                     name="keyword"
                     placeholder="Ex. : développeur web"
-                    value="{{ app.request.query.get('keyword', '') }}"
+                    value="{{ keyword }}"
                 >
             </div>
 
@@ -33,13 +33,11 @@
                     id="city"
                     name="city"
                     placeholder="Ex. : Rennes"
-                    value="{{ app.request.query.get('city', '') }}"
+                    value="{{ city }}"
                 >
             </div>
 
-            <button type="submit" class="search-submit">
-                Rechercher
-            </button>
+            <button type="submit" class="search-submit">Rechercher</button>
         </form>
     </div>
 </section>
@@ -50,7 +48,9 @@
             <p class="eyebrow">LES OPPORTUNITÉS</p>
             <h2>Offres d'emploi</h2>
         </div>
-        <span class="results-label">Résultats</span>
+        <span class="results-label">
+            {{ jobs|length }} offre{{ jobs|length > 1 ? 's' : '' }}
+        </span>
     </div>
 
     <div class="jobs-layout{% if app.user %} jobs-layout-authenticated{% endif %}">
@@ -58,30 +58,83 @@
             <aside class="jobs-filters" aria-label="Filtres de recherche">
                 <div class="jobs-filters-heading">
                     <h3>Filtres</h3>
-                    <button type="button" class="filters-reset" disabled>
+                    <a class="filters-reset" href="{{ path('job.index') }}">
                         Réinitialiser
-                    </button>
+                    </a>
                 </div>
-
                 <p class="filters-placeholder">
-                    Les filtres seront disponibles lorsque les offres
-                    et leurs critères seront connectés à la base de données.
+                    Utilisez la recherche par métier et par ville pour affiner
+                    les résultats.
                 </p>
-
-                <div id="job-filters">
-                    {# Emplacement réservé aux futurs filtres #}
-                </div>
             </aside>
         {% endif %}
 
         <div class="job-list" id="job-list" aria-live="polite">
-            <div class="empty-state">
-                <h3>Les opportunités arrivent bientôt</h3>
-                <p>
-                    Les offres seront affichées ici dès que la recherche sera
-                    connectée aux données du projet.
-                </p>
-            </div>
+            {% for job in jobs %}
+                <article class="job-card">
+                    <div class="job-card-main">
+                        <p class="job-card-company">
+                            {% if job.idCompany %}
+                                {{ job.idCompany.name }}
+                            {% else %}
+                                Entreprise
+                            {% endif %}
+                        </p>
+
+                        <h3 class="job-card-title">{{ job.title }}</h3>
+
+                        <p class="job-card-location">
+                            <span aria-hidden="true">📍</span>
+                            {{ job.city ?: job.address ?: 'Lieu à préciser' }}
+                        </p>
+
+                        {% if job.description %}
+                            <p class="job-card-description">
+                                {{ job.description|length > 220
+                                    ? job.description|slice(0, 220) ~ '…'
+                                    : job.description }}
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    <div class="job-card-details">
+                        {% if job.type %}
+                            <span class="job-tag">{{ job.type }}</span>
+                        {% endif %}
+
+                        {% if job.schedule %}
+                            <span class="job-tag">{{ job.schedule }}</span>
+                        {% endif %}
+
+                        {% if job.salary and job.salary > 0 %}
+                            <p class="job-card-salary">
+                                {{ job.salary|number_format(0, ',', ' ') }} €
+                                <span>/ an</span>
+                            </p>
+                        {% endif %}
+                    </div>
+                </article>
+            {% else %}
+                <div class="empty-state">
+                    <h3>
+                        {% if keyword or city %}
+                            Aucune offre trouvée
+                        {% else %}
+                            Aucune offre disponible pour le moment
+                        {% endif %}
+                    </h3>
+                    <p>
+                        {% if keyword or city %}
+                            Essaie avec d'autres mots-clés ou une autre ville.
+                        {% else %}
+                            Les nouvelles opportunités apparaîtront ici.
+                        {% endif %}
+                    </p>
+                    {% if keyword or city %}
+                        <a href="{{ path('job.index') }}">Voir toutes les offres</a>
+                    {% endif %}
+                </div>
+            {% endfor %}
         </div>
     </div>
 </section>
