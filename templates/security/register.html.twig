@@ -16,7 +16,11 @@
 
         {% if error %}
             <div class="alert">
-                {{ error.messageKey|trans(error.messageData, 'security') }}
+                {% if error.messageKey is defined %}
+                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                {% else %}
+                    {{ error }}
+                {% endif %}
             </div>
         {% endif %}
 
@@ -184,7 +188,7 @@
                     <input
                         type="text"
                         id="inputCompanyName"
-                        name="company_name"
+                        name="name"
                         class="form-control"
                         placeholder="Ex. : NovaTech Solutions"
                         autocomplete="organization"
@@ -205,6 +209,20 @@
                         maxlength="14"
                         disabled
                     >
+                </div>
+
+                <div class="form-group company-description-group">
+                    <label for="inputCompanyDescription">
+                        Description de l'entreprise (facultatif)
+                    </label>
+                    <textarea
+                        id="inputCompanyDescription"
+                        name="description"
+                        class="form-control company-description"
+                        placeholder="Présentez votre entreprise et son activité..."
+                        rows="4"
+                        disabled
+                    ></textarea>
                 </div>
 
             </div>

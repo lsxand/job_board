@@ -47,7 +47,7 @@ class SecurityController extends AbstractController
             }
 
             if ($securityService->registerCompany($request->request->all())) {
-                return $this->redirectToRoute('app_company_index');
+                return $this->redirectToRoute('secu.login');
             }
             return $this->redirectToRoute('secu.login');
         } catch (\Throwable $th) {

@@ -3,26 +3,96 @@
 {% block title %}Entreprises — JobBoard{% endblock %}
 
 {% block body %}
-<section class="container">
-    <h1>Découvrir les entreprises</h1>
-    <p>Explorez les entreprises et découvrez leurs opportunités professionnelles.</p>
+<section class="public-listing-page">
+    <header class="public-listing-hero">
+        <p class="eyebrow">DÉCOUVRIR · RECRUTEMENT</p>
+        <h1>Les entreprises qui recrutent</h1>
+        <p>Explorez les entreprises, découvrez leur activité et trouvez votre prochaine opportunité.</p>
+        <div class="public-listing-count">
+            {{ companies|length }} entreprise{{ companies|length > 1 ? 's' : '' }}
+        </div>
+    </header>
 
-    <div class="company-list" id="company-list">
+    <div class="company-grid">
         {% for company in companies %}
-            <article class="company-card">
+            <article class="public-company-card">
+                <div class="public-card-topline">
+                    <div class="public-company-avatar" aria-hidden="true">
+                        {{ company.name|slice(0, 1)|upper }}
+                    </div>
+                    <span class="public-card-count">
+                        {{ company.jobs|length }} offres
+                    </span>
+                </div>
+
                 <h2>{{ company.name }}</h2>
 
-                {% if company.description %}
-                    <p>{{ company.description }}</p>
-                {% else %}
-                    <p>Découvrez les offres de cette entreprise.</p>
-                {% endif %}
+                <p class="public-card-description">
+                    {{ company.description
+                        ? (company.description|length > 150
+                            ? company.description|slice(0, 150) ~ '…'
+                            : company.description)
+                        : 'Découvrez les opportunités professionnelles de cette entreprise.' }}
+                </p>
 
-                <p>{{ company.jobs|length }} offre{{ company.jobs|length > 1 ? 's' : '' }}</p>
+                <div class="public-card-actions">
+                    <button
+                        type="button"
+                        class="public-card-button"
+                        data-company-modal
+                        data-name="{{ company.name|e('html_attr') }}"
+                        data-description="{{ company.description|default('Aucune description disponible.')|e('html_attr') }}"
+                        data-siret="{{ company.siret|default('Non renseigné')|e('html_attr') }}"
+                        data-jobs="{{ company.jobs|length }}"
+                    >
+                        En savoir plus
+                    </button>
+
+                    <a class="public-card-secondary"
+                       href="{{ path('app_company_show', {id: company.id}) }}">
+                        Voir la fiche <span aria-hidden="true">→</span>
+                    </a>
+                </div>
             </article>
         {% else %}
-            <p class="empty-state">Aucune entreprise disponible pour le moment.</p>
+            <div class="empty-state">
+                <h2>Aucune entreprise disponible</h2>
+                <p>Les entreprises apparaîtront ici dès qu'elles seront disponibles.</p>
+            </div>
         {% endfor %}
     </div>
 </section>
+
+<dialog id="public-company-modal" class="jobboard-modal" aria-labelledby="public-company-modal-title">
+    <div class="jobboard-modal-header">
+        <div>
+            <span class="company-detail-eyebrow">PRÉSENTATION</span>
+            <h2 id="public-company-modal-title">Entreprise</h2>
+        </div>
+        <button type="button" class="jobboard-modal-close"
+                data-public-modal-close aria-label="Fermer">×</button>
+    </div>
+
+    <div class="jobboard-modal-content">
+        <p id="public-company-modal-description" class="public-modal-description"></p>
+        <div class="public-modal-facts">
+            <div>
+                <span>SIRET</span>
+                <strong id="public-company-modal-siret"></strong>
+            </div>
+            <div>
+                <span>Offres associées</span>
+                <strong id="public-company-modal-jobs"></strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="jobboard-modal-footer">
+        <a id="public-company-modal-detail-link"
+           class="public-card-button"
+           href="#">
+            Voir la fiche →
+        </a>
+    </div>
+</dialog>
 {% endblock %}

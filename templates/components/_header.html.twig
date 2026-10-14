@@ -9,10 +9,7 @@
                 <span class="user-name">
                     Bonjour {{ app.user.userIdentifier }}
                 </span>
-
-                <a href="{{ logout_path() }}" class="nav-link">
-                    Déconnexion
-                </a>
+                {% include 'components/_burger_user.html.twig' %}
             </nav>
         {% else %}
             {% include 'components/_burger_guest.html.twig' %}
