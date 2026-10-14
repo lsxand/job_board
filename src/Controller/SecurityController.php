@@ -33,7 +33,7 @@ class SecurityController extends AbstractController
         if (!$request->isMethod('POST')) {
             return $this->render('security/register.html.twig', ['error' => null]);
         }
-        if (!$this->isCsrfTokenValid('register', $request->request->get('_csrf_token'))) {
+        if (!$this->isCsrfTokenValid('register', $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Token CSRF invalide.');
         }
         try {
@@ -47,7 +47,7 @@ class SecurityController extends AbstractController
             }
 
             if ($securityService->registerCompany($request->request->all())) {
-                return $this->redirectToRoute('app_company_index');
+                return $this->redirectToRoute('secu.login');
             }
             return $this->redirectToRoute('secu.login');
         } catch (\Throwable $th) {

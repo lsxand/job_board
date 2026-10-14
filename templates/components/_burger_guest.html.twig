@@ -19,9 +19,27 @@
         aria-label="Menu principal"
         hidden
     >
-        <a href="{{ path('app_job_index') }}">Offres d'emploi</a>
-        <a href="{{ path('app_company_index') }}">Entreprises</a>
-        <a href="{{ path('secu.login') }}">Connexion</a>
-        <a href="{{ path('secu.register') }}">Inscription</a>
+        <div class="burger-panel-heading">
+            <span class="burger-panel-brand">JobBoard</span>
+            <span class="burger-panel-subtitle">Votre espace emploi</span>
+        </div>
+
+        <a href="{{ path('app_job_index') }}">
+            Offres d'emploi
+        </a>
+
+        <a href="{{ path('app_company_index') }}">
+            Entreprises
+        </a>
+
+        <div class="burger-panel-divider"></div>
+
+        <a href="{{ path('secu.login') }}">
+            Connexion
+        </a>
+
+        <a href="{{ path('secu.register') }}" class="burger-panel-primary">
+            Inscription
+        </a>
     </nav>
 </div>

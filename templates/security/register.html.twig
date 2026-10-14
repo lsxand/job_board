@@ -16,7 +16,11 @@
 
             {# {% if error %}
             <div class="alert">
-                {{ error.messageKey|trans(error.messageData, 'security') }}
+                {% if error.messageKey is defined %}
+                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                {% else %}
+                    {{ error }}
+                {% endif %}
             </div>
         {% endif %} #}
 
@@ -179,18 +183,18 @@
                 {# INFORMATIONS ENTREPRISE : MASQUÉES PAR DÉFAUT #}
                 <div class="form-grid" id="companyFields" hidden>
 
-                    <div class="form-group">
-                        <label for="inputCompanyName">Nom de l'entreprise</label>
-                        <input
-                            type="text"
-                            id="inputCompanyName"
-                            name="name"
-                            class="form-control"
-                            placeholder="Ex. : NovaTech Solutions"
-                            autocomplete="organization"
-                            disabled
-                        >
-                    </div>
+                <div class="form-group">
+                    <label for="inputCompanyName">Nom de l'entreprise</label>
+                    <input
+                        type="text"
+                        id="inputCompanyName"
+                        name="name"
+                        class="form-control"
+                        placeholder="Ex. : NovaTech Solutions"
+                        autocomplete="organization"
+                        disabled
+                    >
+                </div>
 
                     <div class="form-group">
                         <label for="inputSiret">Numéro SIRET</label>
@@ -207,16 +211,21 @@
                         >
                     </div>
 
-                    <div class="form-group">
-                        <label for="inputDescription">Description</label>
-                        <input
-                            type="text"
-                            id="inputDescription"
-                            name="description"
-                            class="form-control"
-                        >
-                    </div>
+                <div class="form-group company-description-group">
+                    <label for="inputCompanyDescription">
+                        Description de l'entreprise (facultatif)
+                    </label>
+                    <textarea
+                        id="inputCompanyDescription"
+                        name="description"
+                        class="form-control company-description"
+                        placeholder="Présentez votre entreprise et son activité..."
+                        rows="4"
+                        disabled
+                    ></textarea>
                 </div>
+
+            </div>
 
                 {# CONDITIONS D'UTILISATION #}
                 <label class="terms-checkbox">
@@ -237,7 +246,7 @@
                 {# JETON CSRF ATTENDU PAR LE CONTRÔLEUR D'INSCRIPTION #}
                 <input
                     type="hidden"
-                    name="_csrf_token"
+                    name="_token"
                     value="{{ csrf_token('register') }}"
                 >
 

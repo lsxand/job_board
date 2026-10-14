@@ -64,10 +64,11 @@ final class JobController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_job_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function show(Job $job): Response
+    public function show(Job $job, EntityManagerInterface $entityManager): Response
     {
         return $this->render('job/show.html.twig', [
             'job' => $job,
+            'allJobs' => $entityManager->getRepository(Job::class)->findAll(),
         ]);
     }
 
@@ -128,12 +129,13 @@ final class JobController extends AbstractController
     #[IsGranted('ROLE_USER')]
     public function apply(Request $request, EntityManagerInterface $entityManager, ApplicationService $applicationService, Job $job): Response
     {
-        if (!$this->isCsrfTokenValid('apply' . $job->getId(), (string) $request->request->get('_csrf_token'))) {
+        if (!$this->isCsrfTokenValid('apply' . $job->getId(), (string) $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
-        $application = new Application();
 
+        $application = new Application();
         $company = $entityManager->getRepository(Company::class)->find($request->request->get('company')) ?? '';
+
         if (!empty($company) && $applicationService->jobOwnedByCompany($company, $job)) {
             $application->setCreatedAt(new DateTimeImmutable());
             $application->setUser($this->getUser());

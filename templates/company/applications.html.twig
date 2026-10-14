@@ -3,26 +3,24 @@
 {% block title %}Entreprises — JobBoard{% endblock %}
 
 {% block body %}
-<section class="container">
-    <h1>Découvrir les applications liés a vos jobs!</h1>
-    <p>Explorez les entreprises et découvrez leurs opportunités professionnelles.</p>
+    <section class="container">
+        <h1>Découvrir les applications liés a vos jobs!</h1>
+        <p>Explorez les entreprises et découvrez leurs opportunités professionnelles.</p>
+        <div>
+            {% if jobs %}
+                {% for job in jobs %}
+                    <div>
+                        <h3>{{ job.title }} ({{ job.applications|length }} candidatures)</h3>
+                        {% for application in job.applications %}
+                            <div>
+                                {{ application.company.name }}
+                            </div>
+                            
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
 
-    <div class="company-list" id="company-list">
-        {% for company in companies %}
-            <article class="company-card">
-                <h2>{{ company.name }}</h2>
-
-                {% if company.description %}
-                    <p>{{ company.description }}</p>
-                {% else %}
-                    <p>Découvrez les offres de cette entreprise.</p>
-                {% endif %}
-
-                <p>{{ company.jobs|length }} offre{{ company.jobs|length > 1 ? 's' : '' }}</p>
-            </article>
-        {% else %}
-            <p class="empty-state">Aucune entreprise disponible pour le moment.</p>
-        {% endfor %}
-    </div>
-</section>
+    </section>
 {% endblock %}

@@ -1,0 +1,54 @@
+<div class="burger-menu" data-burger-menu>
+    <button
+        type="button"
+        class="burger-toggle"
+        data-burger-toggle
+        aria-label="Ouvrir le menu"
+        aria-expanded="false"
+        aria-controls="user-menu-panel"
+    >
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <nav
+        class="burger-panel"
+        id="user-menu-panel"
+        data-burger-panel
+        aria-label="Menu utilisateur"
+        hidden
+    >
+        <div class="burger-panel-heading">
+            <span class="burger-panel-brand">JobBoard</span>
+            <span class="burger-panel-subtitle">
+                {{ app.user.userIdentifier }}
+            </span>
+        </div>
+
+        <a href="{{ path('app_job_index') }}">Offres d'emploi</a>
+        <a href="{{ path('app_company_index') }}">Entreprises</a>
+
+        {% if is_granted('ROLE_COMPANY') %}
+            <div class="burger-panel-divider"></div>
+            <a href="{{ path('app_job_new') }}">Créer une offre</a>
+        {% endif %}
+
+        {% if is_granted('ROLE_ADMIN') %}
+            <div class="burger-panel-divider"></div>
+            <a href="{{ path('app_user_index') }}">Gestion des utilisateurs</a>
+            <a href="{{ path('app_application_index') }}">Gestion des candidatures</a>
+        {% endif %}
+
+        {% if is_granted('ROLE_USER') and not is_granted('ROLE_COMPANY') and not is_granted('ROLE_ADMIN') %}
+            <div class="burger-panel-divider"></div>
+            {# <a href="{{ path('') }}">Déposer une candidature</a> #}
+        {% endif %}
+
+        <div class="burger-panel-divider"></div>
+
+        <a href="{{ logout_path() }}" class="burger-panel-primary">
+            Déconnexion
+        </a>
+    </nav>
+</div>
