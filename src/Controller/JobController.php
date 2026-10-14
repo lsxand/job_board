@@ -2,6 +2,10 @@
 
 namespace App\Controller;
 
+use App\Entity\Application;
+use App\Entity\Company;
+use App\Service\ApplicationService;
+use DateTimeImmutable;
 use Exception;
 use App\Entity\Job;
 use App\Entity\User;
@@ -59,7 +63,7 @@ final class JobController extends AbstractController
         }
     }
 
-    #[Route('/{id}', name: 'app_job_show', methods: ['GET'])]
+    #[Route('/{id}', name: 'app_job_show', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function show(Job $job): Response
     {
         return $this->render('job/show.html.twig', [
@@ -67,7 +71,8 @@ final class JobController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/edit', name: 'app_job_edit', methods: ['GET', 'POST'])]
+    #[Route('/{id}/edit', name: 'app_job_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_COMPANY')]
     public function edit(Request $request, Job $job, EntityManagerInterface $entityManager, TokenInterface $token, LoggerInterface $logger): Response
     {
         try {
@@ -91,12 +96,13 @@ final class JobController extends AbstractController
             ]);
         } catch (\Throwable $th) {
             $logger->error($th->getMessage());
+            $this->addFlash('error', $this->createAccessDeniedException('Invalid CSRF token.'));
             return $this->redirectToRoute('app_job_index', [], Response::HTTP_SEE_OTHER);
 
         }
     }
 
-    #[Route('/{id}', name: 'app_job_delete', methods: ['POST'])]
+    #[Route('/{id}', name: 'app_job_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function delete(Request $request, Job $job, EntityManagerInterface $entityManager, TokenInterface $token, LoggerInterface $logger): Response
     {
         try {
@@ -110,10 +116,48 @@ final class JobController extends AbstractController
                 $entityManager->flush();
             }
 
-            return $this->redirectToRoute('app_job_index', [], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('app_job_index');
         } catch (\Throwable $th) {
             $logger->error($th->getMessage());
             return $this->redirectToRoute('app_job_index', [], Response::HTTP_SEE_OTHER);
         }
+    }
+
+
+    #[Route('/{id}/apply', name: 'app_job_apply', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function apply(Request $request, EntityManagerInterface $entityManager, ApplicationService $applicationService, Job $job): Response
+    {
+        if (!$this->isCsrfTokenValid('apply' . $job->getId(), (string) $request->request->get('_csrf_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+        $application = new Application();
+
+        $company = $entityManager->getRepository(Company::class)->find($request->request->get('company')) ?? '';
+        if (!empty($company) && $applicationService->jobOwnedByCompany($company, $job)) {
+            $application->setCreatedAt(new DateTimeImmutable());
+            $application->setUser($this->getUser());
+            $application->setJob($job);
+            $application->setCompany($job->getCompany());
+            $entityManager->persist($application);
+            $entityManager->flush();
+
+
+            $user = $entityManager->getRepository(User::class)->findOneBy(['email' => $this->getUser()->getUserIdentifier()]);
+            $user->addApplication($application);
+            return $this->render('job/show.html.twig', [
+                'application' => $application,
+                'job' => $job,
+                'succes' => 'Success',
+                'error' => ''
+            ]);
+        }
+        return $this->render('job/show.html.twig', [
+            'application' => $application,
+            'job' => $job,
+            'succes' => '',
+            'error' => 'Job apply failed'
+        ]);
+
     }
 }

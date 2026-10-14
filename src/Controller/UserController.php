@@ -36,7 +36,7 @@ final class UserController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_user_show', methods: ['GET'])]
+    #[Route('/{id}', name: 'app_user_show', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function show(User $user, TokenInterface $token, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
     {
         try {
@@ -47,7 +47,7 @@ final class UserController extends AbstractController
             }
 
             if ($user->getId() !== $tokenUser->getId()) {
-                throw new Exception("Acces denied: Other user profile", 1);
+                throw $this->createAccessDeniedException("Acces denied: Other user profile");
             }
 
             return $this->render('user/show.html.twig', [
@@ -59,7 +59,7 @@ final class UserController extends AbstractController
         }
     }
 
-    #[Route('/{id}/edit', name: 'app_user_edit', methods: ['GET', 'POST'])]
+    #[Route('/{id}/edit', name: 'app_user_edit', requirements: ['id' => '\d+'], methods: ['GET', 'PUT'])]
     public function edit(Request $request, User $user, EntityManagerInterface $entityManager, TokenInterface $token, LoggerInterface $logger): Response
     {
         try {
@@ -70,7 +70,7 @@ final class UserController extends AbstractController
             }
 
             if ($user->getId() !== $tokenUser->getId()) {
-                throw new Exception("Acces denied: Other user profile", 1);
+                throw $this->createAccessDeniedException("Acces denied: Other user profile");
             }
             $form = $this->createForm(UserType::class, $user);
             $form->handleRequest($request);
@@ -91,7 +91,7 @@ final class UserController extends AbstractController
         }
     }
 
-    #[Route('/{id}', name: 'app_user_delete', methods: ['POST'])]
+    #[Route('/{id}', name: 'app_user_delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
     public function delete(Request $request, User $user, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete' . $user->getId(), $request->getPayload()->getString('_token'))) {
@@ -100,5 +100,18 @@ final class UserController extends AbstractController
         }
 
         return $this->redirectToRoute('app_user_index', [], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/applications', name: 'app_user_application', methods: ['GET'])]
+    public function getApplication(Request $request, UserRepository $userRepository): Response
+    {
+        $user = $userRepository->findOneBy(['email' => $this->getUser()->getUserIdentifier()]);
+        if ($user->getCompany() !== null) {
+            $jobs = $user->getCompany()->getJobs();
+            return $this->render('company/applications.html.twig', ['jobs' => $jobs]);
+
+        }
+
+        return $this->render('user/applications.html.twig', ['applications' => $user->getApplications()]);
     }
 }

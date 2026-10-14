@@ -49,9 +49,9 @@ class Application
         return $this->job;
     }
 
-    public function setJob(?Job $id_job): static
+    public function setJob(?Job $job): static
     {
-        $this->job = $id_job;
+        $this->job = $job;
 
         return $this;
     }
