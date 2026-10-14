@@ -85,7 +85,7 @@ class JobFixtures extends Fixture implements FixtureGroupInterface
             $job->setType($row[6]);
             $job->setPostalCode((int) $row[7]);
             $job->setCity($row[8]);
-            $job->setIdCompany($company);
+            $job->setCompany($company);
 
             $manager->persist($job);
         }

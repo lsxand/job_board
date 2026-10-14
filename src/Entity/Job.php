@@ -180,7 +180,7 @@ class Job
     {
         if (!$this->applications->contains($application)) {
             $this->applications->add($application);
-            $application->setIdJob($this);
+            $application->setJob($this);
         }
 
         return $this;
@@ -190,8 +190,8 @@ class Job
     {
         if ($this->applications->removeElement($application)) {
             // set the owning side to null (unless already changed)
-            if ($application->getIdJob() === $this) {
-                $application->setIdJob(null);
+            if ($application->getJob() === $this) {
+                $application->setJob(null);
             }
         }
 

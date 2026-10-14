@@ -3,6 +3,7 @@
 namespace App\Form;
 
 use App\Entity\Application;
+use App\Entity\Company;
 use App\Entity\Job;
 use App\Entity\User;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -18,12 +19,16 @@ class ApplicationType extends AbstractType
             ->add('createdAt', null, [
                 'widget' => 'single_text'
             ])
-            ->add('id_job', EntityType::class, [
+            ->add('job', EntityType::class, [
                 'class' => Job::class,
                 'choice_label' => 'id',
             ])
-            ->add('id_applicant', EntityType::class, [
+            ->add('user', EntityType::class, [
                 'class' => User::class,
+                'choice_label' => 'id',
+            ])
+            ->add('company', EntityType::class, [
+                'class' => Company::class,
                 'choice_label' => 'id',
             ])
         ;
