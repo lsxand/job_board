@@ -19,22 +19,11 @@ final class CompanyController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_company_show', methods: ['GET'])]
+    #[Route('/{id}', name: 'app_company_show', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function show(Company $company): Response
     {
         return $this->render('company/show.html.twig', [
             'company' => $company,
         ]);
     }
-
-    // #[Route('/{id}', name: 'app_company_delete', methods: ['DELETE'])]
-    // public function delete(Request $request, Company $company, EntityManagerInterface $entityManager): Response
-    // {
-    //     if ($this->isCsrfTokenValid('delete' . $company->getId(), $request->getPayload()->getString('_token'))) {
-    //         $entityManager->remove($company);
-    //         $entityManager->flush();
-    //     }
-
-    //     return $this->redirectToRoute('app_company_index', [], Response::HTTP_SEE_OTHER);
-    // }
 }

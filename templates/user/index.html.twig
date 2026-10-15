@@ -1,20 +1,74 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello UserController!{% endblock %}
+{% block title %}Mon espace — JobBoard{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+<div class="dashboard-layout">
+    {% include 'components/_dashboard_sidebar.html.twig' %}
 
-<div class="example-wrapper">
-    <h1>Hello ! ✅</h1>
+    <main class="dashboard-main">
+        <header class="dashboard-welcome">
+            <span class="eyebrow">MON ESPACE</span>
+            <h1>Bonjour {{ app.user.firstname }} 👋</h1>
+            <p>Bienvenue sur votre espace personnel JobBoard.</p>
+        </header>
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>/app/src/Controller/UserController.php</code></li>
-        <li>Your template at <code>/app/templates/user/index.html.twig</code></li>
-    </ul>
+        <section class="dashboard-stats" aria-label="Résumé de mon espace">
+            <article class="dashboard-card">
+                <span class="dashboard-card-icon">📄</span>
+                <h2>Mes candidatures</h2>
+                <p class="dashboard-card-note">Votre suivi de candidatures</p>
+            </article>
+
+            <article class="dashboard-card">
+                <span class="dashboard-card-icon">♡</span>
+                <h2>Offres enregistrées</h2>
+                <p class="dashboard-card-note">Vos offres favorites</p>
+            </article>
+
+            <article class="dashboard-card">
+                <span class="dashboard-card-icon">📁</span>
+                <h2>Mes documents</h2>
+                <p class="dashboard-card-note">CV et documents personnels</p>
+            </article>
+        </section>
+
+        <section class="dashboard-panel">
+            <div class="dashboard-section-heading">
+                <div>
+                    <span class="eyebrow">RECHERCHE D'EMPLOI</span>
+                    <h2>Votre prochaine opportunité commence ici</h2>
+                </div>
+            </div>
+
+            <p class="dashboard-empty">
+                Consultez les offres et découvrez les entreprises présentes sur JobBoard.
+            </p>
+
+            <a class="dashboard-primary-button" href="{{ path('app_job_index') }}">
+                Voir les offres d'emploi
+            </a>
+        </section>
+
+        <section class="dashboard-shortcuts" aria-label="Accès rapides">
+            <a class="dashboard-shortcut" href="{{ path('app_company_index') }}">
+                <span class="dashboard-shortcut-icon">🏢</span>
+                <span>
+                    <strong>Découvrir les entreprises</strong>
+                    <small>Consulter les entreprises référencées</small>
+                </span>
+                <span aria-hidden="true">→</span>
+            </a>
+
+            <div class="dashboard-shortcut dashboard-shortcut-disabled">
+                <span class="dashboard-shortcut-icon">💬</span>
+                <span>
+                    <strong>Messagerie</strong>
+                    <small>Cette fonctionnalité sera raccordée ultérieurement</small>
+                </span>
+                <span class="dashboard-coming-soon">Bientôt</span>
+            </div>
+        </section>
+    </main>
 </div>
 {% endblock %}

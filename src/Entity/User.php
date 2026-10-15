@@ -38,7 +38,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * @var Collection<int, Application>
      */
-    #[ORM\OneToMany(targetEntity: Application::class, mappedBy: 'id_applicant', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: Application::class, mappedBy: 'user', orphanRemoval: true)]
     private Collection $applications;
 
     #[ORM\Column(length: 255)]
@@ -157,7 +157,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         if (!$this->applications->contains($application)) {
             $this->applications->add($application);
-            $application->setIdApplicant($this);
+            $application->setUser($this);
         }
 
         return $this;
@@ -167,8 +167,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         if ($this->applications->removeElement($application)) {
             // set the owning side to null (unless already changed)
-            if ($application->getIdApplicant() === $this) {
-                $application->setIdApplicant(null);
+            if ($application->getUser() === $this) {
+                $application->setUser(null);
             }
         }
 
