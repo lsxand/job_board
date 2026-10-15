@@ -19,7 +19,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 
 #[Route('/job')]
 final class JobController extends AbstractController
@@ -55,11 +54,11 @@ final class JobController extends AbstractController
     }
 
     #[Route('/new', name: 'app_job_new', methods: ['GET', 'POST'])]
-    #[IsGranted('ROLE_COMPANY')]
-    public function new(Request $request, EntityManagerInterface $entityManager, TokenInterface $token, LoggerInterface $logger): Response
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_COMPANY")'))]
+    public function new(Request $request, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
     {
         try {
-            $getUser = $token->getUserIdentifier() ?? '';
+            $getUser = $this->getUser()->getUserIdentifier();
             $user = $entityManager->getRepository(User::class)->findOneBy(['email' => $getUser]);
 
             if (!$user instanceof User || $user->getCompany() === null) {
@@ -99,11 +98,11 @@ final class JobController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'app_job_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
-    #[IsGranted('ROLE_COMPANY')]
-    public function edit(Request $request, Job $job, EntityManagerInterface $entityManager, TokenInterface $token, LoggerInterface $logger): Response
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_COMPANY")'))]
+    public function edit(Request $request, Job $job, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
     {
         try {
-            $tokenUser = $token->getUserIdentifier();
+            $tokenUser = $this->getUser()->getUserIdentifier();
             $user = $entityManager->getRepository(User::class)->findOneBy(['email' => $tokenUser]);
 
             if (!$user instanceof User || $job->getCompany() !== $user->getCompany()) {
@@ -131,13 +130,21 @@ final class JobController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_job_delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
-    public function delete(Request $request, Job $job, EntityManagerInterface $entityManager, TokenInterface $token, LoggerInterface $logger): Response
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_COMPANY")'))]
+    public function delete(Request $request, Job $job, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
     {
         try {
-            $tokenUser = $token->getUserIdentifier();
+            $tokenUser = $this->getUser()->getUserIdentifier();
             $user = $entityManager->getRepository(User::class)->findOneBy(['email' => $tokenUser]);
+            
+            foreach ($user->getRoles() as $key => $value) {
+                if ($value == 'ROLE_ADMIN') {
+                    $entityManager->remove($job);
+                    $entityManager->flush();
+                }
+            }
 
-            if (!$user instanceof User || $job->getCompany() !== $user->getCompany()) {
+            if ($job->getCompany() !== $user->getCompany()) {
                 throw new Exception('Error Company not match', 1);
             }
 
@@ -149,7 +156,6 @@ final class JobController extends AbstractController
             return $this->redirectToRoute('app_job_index');
         } catch (\Throwable $th) {
             $logger->error($th->getMessage());
-
             return $this->redirectToRoute('app_job_index', [], Response::HTTP_SEE_OTHER);
         }
     }

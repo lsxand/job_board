@@ -12,17 +12,16 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/user')]
 final class UserController extends AbstractController
 {
-    #[Route('/all', name: 'app_user_index', methods: ['GET'])]
+    #[Route('/all', name: 'app_admin_users', methods: ['GET'])]
     #[IsGranted('ROLE_ADMIN')]
     public function getAllUsers(UserRepository $userRepository): Response
     {
-        return $this->render('user/index.html.twig', [
+        return $this->render('admin/users.html.twig', [
             'users' => $userRepository->findAll(),
         ]);
     }
@@ -37,10 +36,10 @@ final class UserController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_user_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function show(User $user, TokenInterface $token, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
+    public function show(User $user, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
     {
         try {
-            $userIdentifier = $token->getUserIdentifier();
+            $userIdentifier = $this->getUser()->getUserIdentifier();
             $tokenUser = $entityManager->getRepository(User::class)->findOneBy(['email' => $userIdentifier]);
             if (!$user instanceof User) {
                 throw new Exception("Error Processing Request", 1);
@@ -60,10 +59,10 @@ final class UserController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'app_user_edit', requirements: ['id' => '\d+'], methods: ['GET', 'PUT'])]
-    public function edit(Request $request, User $user, EntityManagerInterface $entityManager, TokenInterface $token, LoggerInterface $logger): Response
+    public function edit(Request $request, User $user, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
     {
         try {
-            $userIdentifier = $token->getUserIdentifier();
+            $userIdentifier = $this->getUser()->getUserIdentifier();
             $tokenUser = $entityManager->getRepository(User::class)->findOneBy(['email' => $userIdentifier]);
             if (!$user instanceof User) {
                 throw new Exception("Error Processing Request", 1);
@@ -102,7 +101,7 @@ final class UserController extends AbstractController
         return $this->redirectToRoute('app_user_index', [], Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/applications', name: 'app_user_application', methods: ['GET'])]
+    #[Route('/applications', name: 'app_user_applications', methods: ['GET'])]
     public function getApplication(Request $request, UserRepository $userRepository): Response
     {
         $user = $userRepository->findOneBy(['email' => $this->getUser()->getUserIdentifier()]);
