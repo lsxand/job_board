@@ -178,7 +178,7 @@ final class JobController extends AbstractController
         }
 
         $application = new Application();
-        $company = $entityManager->getRepository(Company::class)->find($request->request->get('company')) ?? '';
+        $company = $entityManager->getRepository(Company::class)->find(htmlspecialchars(trim($request->request->get('company')))) ?? '';
 
         if (!empty($company) && $applicationService->jobOwnedByCompany($company, $job)) {
             $application->setCreatedAt(new DateTimeImmutable());

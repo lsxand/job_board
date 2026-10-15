@@ -37,9 +37,11 @@ class SecurityController extends AbstractController
             throw $this->createAccessDeniedException('Token CSRF invalide.');
         }
         try {
+            foreach ($request->request->all() as $key => $value) {
+                $value = htmlspecialchars(trim($value));
+            }
+            if (!empty($request->request->get('name')) && !empty($request->request->get('siret'))) {
 
-            $siret = $request->request->get('siret');
-            if (empty($siret)) {
                 if ($securityService->registerUser($request->request->all())) {
                     return $this->redirectToRoute('secu.login');
                 }

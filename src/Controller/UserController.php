@@ -41,7 +41,7 @@ final class UserController extends AbstractController
         try {
             $userIdentifier = $this->getUser()->getUserIdentifier();
             $tokenUser = $entityManager->getRepository(User::class)->findOneBy(['email' => $userIdentifier]);
-            if (!$user instanceof User) {
+            if (!$tokenUser instanceof User) {
                 throw new Exception("Error Processing Request", 1);
             }
 
