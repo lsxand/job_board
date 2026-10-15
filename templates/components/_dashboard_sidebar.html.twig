@@ -3,13 +3,23 @@
         JobBoard
     </a>
 
-    <p class="dashboard-sidebar-label">ESPACE PERSONNEL</p>
+    {% set current_dashboard_role = dashboard_role|default('candidate') %}
+
+    <p class="dashboard-sidebar-label">
+        {% if current_dashboard_role == 'company' %}
+            ESPACE ENTREPRISE
+        {% elseif current_dashboard_role == 'admin' %}
+            ADMINISTRATION
+        {% else %}
+            ESPACE CANDIDAT
+        {% endif %}
+    </p>
 
     <nav class="dashboard-nav" aria-label="Navigation du tableau de bord">
-        {% if dashboard_role|default('candidate') == 'company' %}
+        {% if current_dashboard_role == 'company' %}
             <a href="{{ path('app_company_index') }}" class="dashboard-nav-link">
                 <span aria-hidden="true">▦</span>
-                Mes entreprises
+                Entreprises
             </a>
             <a href="{{ path('app_job_index') }}" class="dashboard-nav-link">
                 <span aria-hidden="true">▤</span>
@@ -19,8 +29,9 @@
                 <span aria-hidden="true">♧</span>
                 Candidatures reçues
             </a>
-        {% elseif dashboard_role|default('candidate') == 'admin' %}
-            <a href="{{ path('app_user_index') }}" class="dashboard-nav-link">
+
+        {% elseif current_dashboard_role == 'admin' %}
+            <a href="{{ path('app_admin_users') }}" class="dashboard-nav-link">
                 <span aria-hidden="true">♙</span>
                 Utilisateurs
             </a>
@@ -32,11 +43,16 @@
                 <span aria-hidden="true">▤</span>
                 Offres d'emploi
             </a>
-            <a href="{{ path('app_application_index') }}" class="dashboard-nav-link">
+            <a href="{{ path('app_user_applications') }}" class="dashboard-nav-link">
                 <span aria-hidden="true">♧</span>
                 Candidatures
             </a>
+
         {% else %}
+            <a href="{{ path('app_candidate_dashboard') }}" class="dashboard-nav-link">
+                <span aria-hidden="true">⌂</span>
+                Mon tableau de bord
+            </a>
             <a href="{{ path('app_job_index') }}" class="dashboard-nav-link">
                 <span aria-hidden="true">⌕</span>
                 Parcourir les offres
@@ -49,6 +65,9 @@
                 <span aria-hidden="true">▦</span>
                 Entreprises
             </a>
+            <span class="dashboard-sidebar-disabled">Offres enregistrées</span>
+            <span class="dashboard-sidebar-disabled">Mes documents</span>
+            <span class="dashboard-sidebar-disabled">Messagerie</span>
         {% endif %}
     </nav>
 
@@ -56,37 +75,34 @@
         <a href="{{ path('app_job_index') }}" class="dashboard-nav-link">
             Retour au site
         </a>
+
         {% if app.user %}
             <a href="{{ logout_path() }}" class="dashboard-nav-link dashboard-logout">
                 Déconnexion
             </a>
         {% endif %}
     </div>
-    <div class="dashboard-sidebar-heading">
-        <span class="dashboard-avatar">
-            {{ app.user.firstname|first|upper }}
-        </span>
-        <div>
-            <strong>{{ app.user.firstname }} {{ app.user.lastname }}</strong>
-            <small>Mon espace candidat</small>
+
+    {% if app.user %}
+        <div class="dashboard-sidebar-heading">
+            <span class="dashboard-avatar">
+                {{ app.user.firstname|default('U')|first|upper }}
+            </span>
+            <div>
+                <strong>
+                    {{ app.user.firstname|default('') }}
+                    {{ app.user.lastname|default('') }}
+                </strong>
+                <small>
+                    {% if current_dashboard_role == 'company' %}
+                        Espace entreprise
+                    {% elseif current_dashboard_role == 'admin' %}
+                        Administration
+                    {% else %}
+                        Espace candidat
+                    {% endif %}
+                </small>
+            </div>
         </div>
-    </div>
-
-    <nav class="dashboard-sidebar-nav" aria-label="Navigation candidat">
-        <a class="active" href="{{ path('app_candidate_dashboard') }}">
-            Mon tableau de bord
-        </a>
-        <a href="{{ path('app_job_index') }}">
-            Offres d'emploi
-        </a>
-        <a href="{{ path('app_company_index') }}">
-            Entreprises
-        </a>
-
-        <span class="dashboard-sidebar-label">MON ESPACE</span>
-        <span class="dashboard-sidebar-disabled">Mes candidatures</span>
-        <span class="dashboard-sidebar-disabled">Offres enregistrées</span>
-        <span class="dashboard-sidebar-disabled">Mes documents</span>
-        <span class="dashboard-sidebar-disabled">Messagerie</span>
-    </nav>
+    {% endif %}
 </aside>
