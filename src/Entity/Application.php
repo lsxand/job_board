@@ -17,7 +17,7 @@ class Application
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'applications')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Job $job = null;
 
     #[ORM\ManyToOne(inversedBy: 'applications')]

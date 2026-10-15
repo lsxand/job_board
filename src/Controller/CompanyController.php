@@ -48,12 +48,10 @@ final class CompanyController extends AbstractController
             if (!$this->isCsrfTokenValid('delete' . $company->getId(), $request->request->get('_token'))) {
                 throw $this->createAccessDeniedException('Token CSRF invalide.');
             }
-            // dd($company);
 
             if (!$this->isGranted('ROLE_ADMIN')) {
                 throw $this->createAccessDeniedException('Vous ne pouvez supprimé cette company.');
             }
-
             $companyService->deleteCompany($company);
             return $this->redirectToRoute('app_company_index');
 

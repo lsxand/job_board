@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Repository\UserRepository;
 use App\Service\SecurityService;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -25,46 +26,29 @@ final class AdminController extends AbstractController
 
     #[Route('/new/user', name: 'app_admin_new_user')]
     #[IsGranted('ROLE_ADMIN')]
-    public function newUser(Request $request, SecurityService $securityService, LoggerInterface $logger): Response
+    public function newUser(Request $request, SecurityService $securityService, LoggerInterface $logger, UserRepository $userRepository): Response
     {
         if (!$request->isMethod('POST')) {
             return $this->render('security/register.html.twig', ['error' => null]);
         }
-        if (!$this->isCsrfTokenValid('register_user_admin', $request->request->get('_token'))) {
+        if (!$this->isCsrfTokenValid('register', $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Token CSRF invalide.');
         }
         try {
             foreach ($request->request->all() as $key => $value) {
                 $value = htmlspecialchars(trim($value));
             }
-            $securityService->registerUser($request->request->all());
-            return $this->render('admin/newUser.html.twig');
-        } catch (\Throwable $th) {
-            $logger->error('Error during user registration: ' . $th->getMessage(), ['exception' => $th]);
-            return $this->render('security/register.html.twig', ['error' => $th->getMessage()]);
-        }
-    }
+            if (empty($request->request->get('name')) && empty($request->request->get('siret'))) {
 
-    #[Route('/new/company', name: 'app_admin_new_company')]
-    #[IsGranted('ROLE_ADMIN')]
-    public function newCompany(Request $request, SecurityService $securityService, LoggerInterface $logger): Response
-    {
-        if (!$request->isMethod('POST')) {
-            return $this->render('security/register.html.twig', ['error' => null]);
-        }
-        if (!$this->isCsrfTokenValid('register_company_admin', $request->request->get('_token'))) {
-            throw $this->createAccessDeniedException('Token CSRF invalide.');
-        }
-        try {
-            foreach ($request->request->all() as $key => $value) {
-                $value = htmlspecialchars(trim($value));
+                $securityService->registerUser($request->request->all());
+                return $this->redirectToRoute('app_admin_users', ['users' => $userRepository->findAll()]);
             }
             $securityService->registerCompany($request->request->all());
-            return $this->render('admin/newUser.html.twig');
+            return $this->redirectToRoute('app_admin_users', ['users' => $userRepository->findAll()]);
+
         } catch (\Throwable $th) {
             $logger->error('Error during user registration: ' . $th->getMessage(), ['exception' => $th]);
             return $this->render('security/register.html.twig', ['error' => $th->getMessage()]);
         }
     }
-
 }

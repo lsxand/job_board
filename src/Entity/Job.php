@@ -41,7 +41,7 @@ class Job
     private ?string $city = null;
 
     #[ORM\ManyToOne(inversedBy: 'jobs')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Company $id_company = null;
 
     /**

@@ -40,7 +40,7 @@ class SecurityController extends AbstractController
             foreach ($request->request->all() as $key => $value) {
                 $value = htmlspecialchars(trim($value));
             }
-            if (!empty($request->request->get('name')) && !empty($request->request->get('siret'))) {
+            if (empty($request->request->get('name')) && empty($request->request->get('siret'))) {
 
                 if ($securityService->registerUser($request->request->all())) {
                     return $this->redirectToRoute('secu.login');
