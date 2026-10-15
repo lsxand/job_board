@@ -3,61 +3,58 @@
 {% block title %}Entreprises — JobBoard{% endblock %}
 
 {% block body %}
-<section class="public-listing-page">
-    <header class="public-listing-hero">
-        <p class="eyebrow">DÉCOUVRIR · RECRUTEMENT</p>
+<section class="company-hero">
+    <div class="container">
+        <p class="eyebrow">DÉCOUVRIR LES ENTREPRISES</p>
         <h1>Les entreprises qui recrutent</h1>
-        <p>Explorez les entreprises, découvrez leur activité et trouvez votre prochaine opportunité.</p>
-        <div class="public-listing-count">
-            {{ companies|length }} entreprise{{ companies|length > 1 ? 's' : '' }}
-        </div>
-    </header>
+        <p>
+            Explorez les entreprises et découvrez leurs opportunités professionnelles.
+        </p>
+    </div>
+</section>
 
-    <div class="company-grid">
+<section class="container company-results">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">NOS ENTREPRISES</p>
+            <h2>Découvrez leur univers</h2>
+        </div>
+        <span class="results-label">
+            {{ companies|length }} entreprise{{ companies|length > 1 ? 's' : '' }}
+        </span>
+    </div>
+
+    <div class="company-list">
         {% for company in companies %}
-            <article class="public-company-card">
-                <div class="public-card-topline">
-                    <div class="public-company-avatar" aria-hidden="true">
-                        {{ company.name|slice(0, 1)|upper }}
-                    </div>
-                    <span class="public-card-count">
-                        {{ company.jobs|length }} offres
+            <article class="company-card">
+                <div class="company-card-heading">
+                    <span class="company-initial">
+                        {{ company.name|first|upper }}
                     </span>
+                    <div>
+                        <h2>{{ company.name }}</h2>
+                        <span class="company-job-count">
+                            {{ company.jobs|length }}
+                            offre{{ company.jobs|length > 1 ? 's' : '' }}
+                        </span>
+                    </div>
                 </div>
 
-                <h2>{{ company.name }}</h2>
-
-                <p class="public-card-description">
-                    {{ company.description
-                        ? (company.description|length > 150
-                            ? company.description|slice(0, 150) ~ '…'
-                            : company.description)
-                        : 'Découvrez les opportunités professionnelles de cette entreprise.' }}
+                <p class="company-description">
+                    {{ company.description ?: 'Découvrez les offres et les opportunités de cette entreprise.' }}
                 </p>
 
-                <div class="public-card-actions">
-                    <button
-                        type="button"
-                        class="public-card-button"
-                        data-company-modal
-                        data-name="{{ company.name|e('html_attr') }}"
-                        data-description="{{ company.description|default('Aucune description disponible.')|e('html_attr') }}"
-                        data-siret="{{ company.siret|default('Non renseigné')|e('html_attr') }}"
-                        data-jobs="{{ company.jobs|length }}"
-                    >
-                        En savoir plus
-                    </button>
-
-                    <a class="public-card-secondary"
-                       href="{{ path('app_company_show', {id: company.id}) }}">
-                        Voir la fiche <span aria-hidden="true">→</span>
-                    </a>
-                </div>
+                <a
+                    class="company-card-link"
+                    href="{{ path('app_company_show', {id: company.id}) }}"
+                >
+                    Découvrir l'entreprise →
+                </a>
             </article>
         {% else %}
             <div class="empty-state">
-                <h2>Aucune entreprise disponible</h2>
-                <p>Les entreprises apparaîtront ici dès qu'elles seront disponibles.</p>
+                <h3>Aucune entreprise disponible</h3>
+                <p>Les entreprises apparaîtront ici dès qu'elles seront référencées.</p>
             </div>
         {% endfor %}
     </div>

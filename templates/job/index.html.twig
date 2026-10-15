@@ -3,72 +3,80 @@
 {% block title %}Offres d'emploi — JobBoard{% endblock %}
 
 {% block body %}
-    <section class="jobs-hero">
-        <div class="container">
-            <p class="eyebrow">JOBBOARD · CANDIDATS & ENTREPRISES</p>
-            <h1>Trouvez le poste qui vous correspond.</h1>
-            <p class="hero-description">
-                Explorez les opportunités professionnelles et donnez un nouvel élan à votre carrière.
-            </p>
+<section class="jobs-hero">
+    <div class="container">
+        <p class="eyebrow">JOBBOARD · CANDIDATS & ENTREPRISES</p>
+        <h1>Trouvez le poste qui vous correspond.</h1>
+        <p class="hero-description">
+            Explorez les opportunités professionnelles et donnez un nouvel
+            élan à votre carrière.
+        </p>
 
-            <form class="job-search-form" action="{{ path('app_job_index') }}" method="get">
-                <div class="search-field">
-                    <label for="keyword">Métier ou mots-clés</label>
-                    <input
-                        type="search"
-                        id="keyword"
-                        name="keyword"
-                        placeholder="Ex. : développeur web"
-                        value="{{ keyword|default('') }}"
-                    >
-                </div>
-                <div class="search-field">
-                    <label for="city">Ville</label>
-                    <input
-                        type="text"
-                        id="city"
-                        name="city"
-                        placeholder="Ex. : Rennes"
-                        value="{{ city|default('') }}"
-                    >
-                </div>
-                <button type="submit" class="search-submit">Rechercher</button>
-            </form>
-        </div>
-    </section>
-
-    <section class="public-listing-page jobs-public-results">
-        <header class="public-results-heading">
-            <div>
-                <p class="eyebrow">LES OPPORTUNITÉS</p>
-                <h2>Offres d'emploi</h2>
+        <form class="job-search-form" action="{{ path('app_job_index') }}" method="get">
+            <div class="search-field">
+                <label for="keyword">Métier ou mots-clés</label>
+                <input
+                    type="search"
+                    id="keyword"
+                    name="keyword"
+                    value="{{ keyword }}"
+                    placeholder="Ex. : développeur web"
+                >
             </div>
-            <span class="public-listing-count">
-                {{ jobs|length }} offre{{ jobs|length > 1 ? 's' : '' }}
-            </span>
-        </header>
 
-        <div class="job-list job-list-vertical" id="job-list" aria-live="polite">
+            <div class="search-field">
+                <label for="city">Ville</label>
+                <input
+                    type="text"
+                    id="city"
+                    name="city"
+                    value="{{ city }}"
+                    placeholder="Ex. : Rennes"
+                >
+            </div>
+
+            <button type="submit" class="search-submit">Rechercher</button>
+        </form>
+    </div>
+</section>
+
+<section class="container jobs-results">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">LES OPPORTUNITÉS</p>
+            <h2>Offres d'emploi</h2>
+        </div>
+        <span class="results-label">
+            {{ jobs|length }} offre{{ jobs|length > 1 ? 's' : '' }}
+        </span>
+    </div>
+
+    <div class="jobs-layout{% if app.user %} jobs-layout-authenticated{% endif %}">
+        {% if app.user %}
+            <aside class="jobs-filters" aria-label="Filtres de recherche">
+                <div class="jobs-filters-heading">
+                    <h3>Filtres</h3>
+                    <a class="filters-reset" href="{{ path('app_job_index') }}">Réinitialiser</a>
+                </div>
+                <p class="filters-placeholder">
+                    Affinez votre recherche par métier et par ville grâce aux champs ci-dessus.
+                </p>
+            </aside>
+        {% endif %}
+
+        <div class="job-list" id="job-list" aria-live="polite">
             {% for job in jobs %}
-                <article class="job-card public-job-card job-card-wide">
-                    <div class="public-card-topline">
-                        {% if job.company %}
-                            <a
-                                class="public-job-company"
-                                href="{{ path('app_company_show', {id: job.company.id}) }}"
-                            >
-                                {{ job.company.name }}
+                <article class="job-card">
+                    <div class="job-card-main">
+                        <p class="job-card-company">
+                            {{ job.company ? job.company.name : 'Entreprise' }}
+                        </p>
+
+                        <h3 class="job-card-title">
+                            <a href="{{ path('app_job_show', {id: job.id}) }}">
+                                {{ job.title }}
                             </a>
-                        {% else %}
-                            <span class="public-job-company">Entreprise</span>
-                        {% endif %}
-
-                        {% if job.type %}
-                            <span class="job-tag">{{ job.type }}</span>
-                        {% endif %}
-                    </div>
-
-                    <h3 class="job-card-title">{{ job.title }}</h3>
+                        </h3>
 
                     <p class="job-card-location">
                         <span aria-hidden="true">📍</span>

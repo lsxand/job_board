@@ -19,36 +19,27 @@
         aria-label="Menu utilisateur"
         hidden
     >
-        <div class="burger-panel-heading">
-            <span class="burger-panel-brand">JobBoard</span>
-            <span class="burger-panel-subtitle">
-                {{ app.user.userIdentifier }}
-            </span>
-        </div>
-
-        <a href="{{ path('app_job_index') }}">Offres d'emploi</a>
-        <a href="{{ path('app_company_index') }}">Entreprises</a>
-
-        {% if is_granted('ROLE_COMPANY') %}
-            <div class="burger-panel-divider"></div>
-            <a href="{{ path('app_job_new') }}">Créer une offre</a>
-        {% endif %}
+        <strong class="burger-panel-title">JobBoard</strong>
 
         {% if is_granted('ROLE_ADMIN') %}
-            <div class="burger-panel-divider"></div>
-            <a href="{{ path('app_user_index') }}">Gestion des utilisateurs</a>
-            <a href="{{ path('app_application_index') }}">Gestion des candidatures</a>
+            <a href="{{ path('app_job_index') }}">Gérer les annonces</a>
+            <a href="{{ path('app_company_index') }}">Gérer les entreprises</a>
+            <a href="{{ path('app_user_index') }}">Gérer les utilisateurs</a>
+            <a href="{{ path('app_application_index') }}">Gérer les candidatures</a>
+        {% elseif is_granted('ROLE_COMPANY') %}
+            <a href="{{ path('app_job_index') }}">Mes offres</a>
+            <span class="burger-menu-disabled">Mes candidats</span>
+            <a href="{{ path('app_company_index') }}">Entreprises</a>
+            <span class="burger-menu-disabled">Mes documents</span>
+            <span class="burger-menu-disabled">Messagerie</span>
+        {% else %}
+            <span class="burger-menu-disabled">Mes candidatures</span>
+            <span class="burger-menu-disabled">Offres enregistrées</span>
+            <span class="burger-menu-disabled">Mes documents</span>
+            <span class="burger-menu-disabled">Messagerie</span>
+            <a href="{{ path('app_company_index') }}">Entreprises</a>
         {% endif %}
 
-        {% if is_granted('ROLE_USER') and not is_granted('ROLE_COMPANY') and not is_granted('ROLE_ADMIN') %}
-            <div class="burger-panel-divider"></div>
-            {# <a href="{{ path('') }}">Déposer une candidature</a> #}
-        {% endif %}
-
-        <div class="burger-panel-divider"></div>
-
-        <a href="{{ logout_path() }}" class="burger-panel-primary">
-            Déconnexion
-        </a>
+        <a href="{{ logout_path() }}" class="burger-logout">Déconnexion</a>
     </nav>
 </div>

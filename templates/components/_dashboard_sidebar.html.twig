@@ -62,4 +62,31 @@
             </a>
         {% endif %}
     </div>
+    <div class="dashboard-sidebar-heading">
+        <span class="dashboard-avatar">
+            {{ app.user.firstname|first|upper }}
+        </span>
+        <div>
+            <strong>{{ app.user.firstname }} {{ app.user.lastname }}</strong>
+            <small>Mon espace candidat</small>
+        </div>
+    </div>
+
+    <nav class="dashboard-sidebar-nav" aria-label="Navigation candidat">
+        <a class="active" href="{{ path('app_candidate_dashboard') }}">
+            Mon tableau de bord
+        </a>
+        <a href="{{ path('app_job_index') }}">
+            Offres d'emploi
+        </a>
+        <a href="{{ path('app_company_index') }}">
+            Entreprises
+        </a>
+
+        <span class="dashboard-sidebar-label">MON ESPACE</span>
+        <span class="dashboard-sidebar-disabled">Mes candidatures</span>
+        <span class="dashboard-sidebar-disabled">Offres enregistrées</span>
+        <span class="dashboard-sidebar-disabled">Mes documents</span>
+        <span class="dashboard-sidebar-disabled">Messagerie</span>
+    </nav>
 </aside>

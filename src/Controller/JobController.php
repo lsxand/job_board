@@ -25,10 +25,32 @@ use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 final class JobController extends AbstractController
 {
     #[Route(name: 'app_job_index', methods: ['GET'])]
-    public function index(JobRepository $jobRepository): Response
+    public function index(Request $request, JobRepository $jobRepository): Response
     {
+        $keyword = trim((string) $request->query->get('keyword', ''));
+        $city = trim((string) $request->query->get('city', ''));
+
+        $queryBuilder = $jobRepository->createQueryBuilder('job')
+            ->leftJoin('job.id_company', 'company')
+            ->addSelect('company')
+            ->orderBy('job.id', 'DESC');
+
+        if ($keyword !== '') {
+            $queryBuilder
+                ->andWhere('LOWER(job.title) LIKE :keyword OR LOWER(job.description) LIKE :keyword OR LOWER(company.name) LIKE :keyword')
+                ->setParameter('keyword', '%' . mb_strtolower($keyword) . '%');
+        }
+
+        if ($city !== '') {
+            $queryBuilder
+                ->andWhere('LOWER(job.city) LIKE :city OR LOWER(job.address) LIKE :city')
+                ->setParameter('city', '%' . mb_strtolower($city) . '%');
+        }
+
         return $this->render('job/index.html.twig', [
-            'jobs' => $jobRepository->findAll(),
+            'jobs' => $queryBuilder->getQuery()->getResult(),
+            'keyword' => $keyword,
+            'city' => $city,
         ]);
     }
 
@@ -39,9 +61,11 @@ final class JobController extends AbstractController
         try {
             $getUser = $token->getUserIdentifier() ?? '';
             $user = $entityManager->getRepository(User::class)->findOneBy(['email' => $getUser]);
-            if (!$user instanceof User || $user->getCompany() == null) {
-                throw new Exception("Error Processing Request", 1);
+
+            if (!$user instanceof User || $user->getCompany() === null) {
+                throw new Exception('Error Processing Request', 1);
             }
+
             $job = new Job();
             $job->setCompany($user->getCompany());
             $form = $this->createForm(JobType::class, $job);
@@ -60,6 +84,7 @@ final class JobController extends AbstractController
             ]);
         } catch (\Throwable $th) {
             $logger->error($th->getMessage());
+
             return $this->redirectToRoute('app_job_index', [], Response::HTTP_SEE_OTHER);
         }
     }
@@ -80,9 +105,11 @@ final class JobController extends AbstractController
         try {
             $tokenUser = $token->getUserIdentifier();
             $user = $entityManager->getRepository(User::class)->findOneBy(['email' => $tokenUser]);
-            if ($job->getCompany() !== $user->getCompany()) {
-                throw new Exception("Error Company not match", 1);
+
+            if (!$user instanceof User || $job->getCompany() !== $user->getCompany()) {
+                throw new Exception('Error Company not match', 1);
             }
+
             $form = $this->createForm(JobType::class, $job);
             $form->handleRequest($request);
 
@@ -100,7 +127,6 @@ final class JobController extends AbstractController
             $logger->error($th->getMessage());
             $this->addFlash('error', $this->createAccessDeniedException('Invalid CSRF token.'));
             return $this->redirectToRoute('app_job_index', [], Response::HTTP_SEE_OTHER);
-
         }
     }
 
@@ -110,9 +136,11 @@ final class JobController extends AbstractController
         try {
             $tokenUser = $token->getUserIdentifier();
             $user = $entityManager->getRepository(User::class)->findOneBy(['email' => $tokenUser]);
-            if ($job->getCompany() !== $user->getCompany()) {
-                throw new Exception("Error Company not match", 1);
+
+            if (!$user instanceof User || $job->getCompany() !== $user->getCompany()) {
+                throw new Exception('Error Company not match', 1);
             }
+
             if ($this->isCsrfTokenValid('delete' . $job->getId(), $request->getPayload()->getString('_token'))) {
                 $entityManager->remove($job);
                 $entityManager->flush();
@@ -121,6 +149,7 @@ final class JobController extends AbstractController
             return $this->redirectToRoute('app_job_index');
         } catch (\Throwable $th) {
             $logger->error($th->getMessage());
+
             return $this->redirectToRoute('app_job_index', [], Response::HTTP_SEE_OTHER);
         }
     }
