@@ -71,7 +71,7 @@ final class UserController extends AbstractController
             !$currentUser instanceof User
             || (
                 !$this->isGranted('ROLE_ADMIN')
-                || $user->getId() !== $currentUser->getId()
+                && $user->getId() !== $currentUser->getId()
             )
         ) {
             throw $this->createAccessDeniedException(
@@ -116,7 +116,7 @@ final class UserController extends AbstractController
             !$currentUser instanceof User
             || (
                 !$this->isGranted('ROLE_ADMIN')
-                || $user->getId() !== $currentUser->getId()
+                && $user->getId() !== $currentUser->getId()
             )
         ) {
             throw $this->createAccessDeniedException(
