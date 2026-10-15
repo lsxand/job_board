@@ -26,8 +26,21 @@ final class JobController extends AbstractController
     #[Route(name: 'app_job_index', methods: ['GET'])]
     public function index(Request $request, JobRepository $jobRepository): Response
     {
-        $keyword = trim((string) $request->query->get('keyword', ''));
-        $city = trim((string) $request->query->get('city', ''));
+        $keyword = htmlspecialchars(trim((string) $request->query->get('keyword') ?? ''));
+        $city = htmlspecialchars(trim((string) $request->query->get('city') ?? ''));
+        $type = htmlspecialchars(trim((string) $request->query->get('type') ?? ''));
+        $schedule = htmlspecialchars(trim((string) $request->query->get('schedule') ?? ''));
+
+        $availableRegions = [
+            'Bretagne' => [[22000, 22999], [29000, 29999], [35000, 35999], [56000, 56999]],
+            'Île-de-France' => [[75000, 75999], [77000, 77999], [78000, 78999], [91000, 91999], [92000, 92999], [93000, 93999], [94000, 94999], [95000, 95999]],
+            'Pays de la Loire' => [[44000, 44999], [49000, 49999], [53000, 53999], [72000, 72999], [85000, 85999]],
+        ];
+
+        $regions = array_values(array_intersect(
+            array_keys($availableRegions),
+            (array) $request->query->all('region')
+        ));
 
         $queryBuilder = $jobRepository->createQueryBuilder('job')
             ->leftJoin('job.id_company', 'company')
@@ -41,15 +54,59 @@ final class JobController extends AbstractController
         }
 
         if ($city !== '') {
+            $cityCondition = 'LOWER(job.city) LIKE :city OR LOWER(job.address) LIKE :city';
+            $queryBuilder->setParameter('city', '%' . mb_strtolower($city) . '%');
+
+            if (ctype_digit($city)) {
+                $cityCondition .= ' OR job.postal_code = :postalCode';
+                $queryBuilder->setParameter('postalCode', (int) $city);
+            }
+
+            $queryBuilder->andWhere($cityCondition);
+        }
+
+        if ($type !== '') {
             $queryBuilder
-                ->andWhere('LOWER(job.city) LIKE :city OR LOWER(job.address) LIKE :city')
-                ->setParameter('city', '%' . mb_strtolower($city) . '%');
+                ->andWhere('LOWER(job.type) LIKE :type')
+                ->setParameter('type', '%' . mb_strtolower($type) . '%');
+        }
+
+        if ($schedule !== '') {
+            $queryBuilder
+                ->andWhere('LOWER(job.schedule) LIKE :schedule')
+                ->setParameter('schedule', '%' . mb_strtolower($schedule) . '%');
+        }
+
+        if ($regions !== []) {
+            $regionConditions = [];
+
+            foreach ($regions as $index => $region) {
+                $ranges = $availableRegions[$region];
+                $rangeConditions = [];
+
+                foreach ($ranges as $rangeIndex => [$minimum, $maximum]) {
+                    $minParameter = "regionMin{$index}_{$rangeIndex}";
+                    $maxParameter = "regionMax{$index}_{$rangeIndex}";
+
+                    $rangeConditions[] = "(job.postal_code >= :{$minParameter} AND job.postal_code <= :{$maxParameter})";
+                    $queryBuilder
+                        ->setParameter($minParameter, $minimum)
+                        ->setParameter($maxParameter, $maximum);
+                }
+
+                $regionConditions[] = '(' . implode(' OR ', $rangeConditions) . ')';
+            }
+
+            $queryBuilder->andWhere('(' . implode(' OR ', $regionConditions) . ')');
         }
 
         return $this->render('job/index.html.twig', [
             'jobs' => $queryBuilder->getQuery()->getResult(),
             'keyword' => $keyword,
             'city' => $city,
+            'type' => $type,
+            'schedule' => $schedule,
+            'regions' => $regions,
         ]);
     }
 
@@ -178,7 +235,7 @@ final class JobController extends AbstractController
         }
 
         $application = new Application();
-        $company = $entityManager->getRepository(Company::class)->find(htmlspecialchars(trim($request->request->get('company')))) ?? '';
+        $company = $entityManager->getRepository(Company::class)->find($request->request->get('company')) ?? '';
 
         if (!empty($company) && $applicationService->jobOwnedByCompany($company, $job)) {
             $application->setCreatedAt(new DateTimeImmutable());

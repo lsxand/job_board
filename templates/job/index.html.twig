@@ -8,32 +8,30 @@
         <p class="eyebrow">JOBBOARD · CANDIDATS & ENTREPRISES</p>
         <h1>Trouvez le poste qui vous correspond.</h1>
         <p class="hero-description">
-            Explorez les opportunités professionnelles et donnez un nouvel
-            élan à votre carrière.
+            Explorez les opportunités professionnelles et donnez un nouvel élan à votre carrière.
         </p>
 
         <form class="job-search-form" action="{{ path('app_job_index') }}" method="get">
             <div class="search-field">
                 <label for="keyword">Métier ou mots-clés</label>
-                <input
-                    type="search"
-                    id="keyword"
-                    name="keyword"
-                    {# value="{{ keyword }}" #}
-                    placeholder="Ex. : développeur web"
-                >
+                <input type="search" id="keyword" name="keyword"
+                       value="{{ keyword|default('') }}"
+                       placeholder="Ex. : développeur web">
             </div>
 
             <div class="search-field">
-                <label for="city">Ville</label>
-                <input
-                    type="text"
-                    id="city"
-                    name="city"
-                    {# value="{{ city }}" #}
-                    placeholder="Ex. : Rennes"
-                >
+                <label for="city">Ville ou code postal</label>
+                <input type="text" id="city" name="city"
+                       value="{{ city|default('') }}"
+                       placeholder="Ex. : Rennes ou 35000">
             </div>
+
+            {% for selectedType in types|default([]) %}
+                <input type="hidden" name="type[]" value="{{ selectedType }}">
+            {% endfor %}
+            {% for selectedRegion in regions|default([]) %}
+                <input type="hidden" name="region[]" value="{{ selectedRegion }}">
+            {% endfor %}
 
             <button type="submit" class="search-submit">Rechercher</button>
         </form>
@@ -51,25 +49,63 @@
         </span>
     </div>
 
-    <div class="jobs-layout{% if app.user %} jobs-layout-authenticated{% endif %}">
-        {% if app.user %}
-            <aside class="jobs-filters" aria-label="Filtres de recherche">
-                <div class="jobs-filters-heading">
-                    <h3>Filtres</h3>
-                    <a class="filters-reset" href="{{ path('app_job_index') }}">Réinitialiser</a>
-                </div>
-                <p class="filters-placeholder">
-                    Affinez votre recherche par métier et par ville grâce aux champs ci-dessus.
-                </p>
-            </aside>
-        {% endif %}
+    <div class="jobs-layout">
+        <aside class="jobs-filters" aria-label="Filtres de recherche">
+            <div class="jobs-filters-heading">
+                <h3>Filtres</h3>
+                <a class="filters-reset" href="{{ path('app_job_index') }}">Réinitialiser</a>
+            </div>
+
+            <form action="{{ path('app_job_index') }}" method="get" class="jobs-filter-form">
+                <input type="hidden" name="keyword" value="{{ keyword|default('') }}">
+                <input type="hidden" name="city" value="{{ city|default('') }}">
+
+                <fieldset class="filter-group">
+                    <legend>Type de contrat</legend>
+                    {% for contract in ['CDI', 'CDD', 'Alternance', 'Stage', 'Intérim', 'Freelance'] %}
+                        <label class="filter-checkbox">
+                            <input
+                                type="checkbox"
+                                name="type[]"
+                                value="{{ contract }}"
+                                {{ contract in types|default([]) ? 'checked' : '' }}
+                                onchange="this.form.requestSubmit()"
+                            >
+                            <span>{{ contract }}</span>
+                        </label>
+                    {% endfor %}
+                </fieldset>
+
+                <fieldset class="filter-group">
+                    <legend>Région</legend>
+                    {% for regionName in ['Bretagne', 'Île-de-France', 'Pays de la Loire'] %}
+                        <label class="filter-checkbox">
+                            <input
+                                type="checkbox"
+                                name="region[]"
+                                value="{{ regionName }}"
+                                {{ regionName in regions|default([]) ? 'checked' : '' }}
+                                onchange="this.form.requestSubmit()"
+                            >
+                            <span>{{ regionName }}</span>
+                        </label>
+                    {% endfor %}
+                </fieldset>
+            </form>
+        </aside>
 
         <div class="job-list" id="job-list" aria-live="polite">
             {% for job in jobs %}
                 <article class="job-card">
                     <div class="job-card-main">
                         <p class="job-card-company">
-                            {{ job.company ? job.company.name : 'Entreprise' }}
+                            {% if job.company %}
+                                <a href="{{ path('app_company_show', {id: job.company.id}) }}">
+                                    {{ job.company.name }}
+                                </a>
+                            {% else %}
+                                Entreprise
+                            {% endif %}
                         </p>
 
                         <h3 class="job-card-title">
@@ -78,85 +114,64 @@
                             </a>
                         </h3>
 
-                    <p class="job-card-location">
-                        <span aria-hidden="true">📍</span>
-                        {{ job.city ?: job.address ?: 'Lieu à préciser' }}
-                    </p>
+                        <p class="job-card-location">
+                            <span aria-hidden="true">📍</span>
+                            {{ job.city ?: job.address ?: 'Lieu à préciser' }}
+                            {% if job.postalCode %} · {{ job.postalCode }}{% endif %}
+                        </p>
 
-                    <p class="public-card-description">
-                        {% if job.description %}
-                            {{ job.description|length > 260
-                            ? job.description|slice(0, 260) ~ '…'
-                            : job.description }}
-                        {% else %}
-                            Consultez les détails de cette opportunité.
-                        {% endif %}
-                    </p>
+                        <p class="public-card-description">
+                            {{ job.description
+                                ? (job.description|length > 260
+                                    ? job.description|slice(0, 260) ~ '…'
+                                    : job.description)
+                                : 'Consultez les détails de cette opportunité.' }}
+                        </p>
 
-                    <div class="public-job-tags">
-                        {% if job.schedule %}
-                            <span class="job-tag">{{ job.schedule }}</span>
-                        {% endif %}
+                        <div class="public-job-tags">
+                            {% if job.type %}
+                                <span class="job-tag">{{ job.type }}</span>
+                            {% endif %}
+                            {% if job.schedule %}
+                                <span class="job-tag">{{ job.schedule }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
 
+                    <div class="job-card-actions">
                         {% if job.salary and job.salary > 0 %}
                             <strong class="job-card-salary">
                                 {{ job.salary|number_format(0, ',', ' ') }} €
                                 <span>/ an</span>
                             </strong>
                         {% endif %}
-                    </div>
 
-                    <div class="public-card-actions">
-                        <button
-                            type="button"
-                            class="public-card-button"
-                            data-job-modal
-                            data-title="{{ job.title|e('html_attr') }}"
-                            data-company="{{ (job.company ? job.company.name : 'Entreprise')|e('html_attr') }}"
-                            data-company-url="{{ job.company ? path('app_company_show', {id : job.company.id}) : '' }}"
-                            data-description="{{ job.description|default('Aucune description disponible.')|e('html_attr') }}"
-                            data-city="{{ (job.city ?: job.address ?: 'Lieu à préciser')|e('html_attr') }}"
-                            data-type="{{ job.type|default('Non précisé')|e('html_attr') }}"
-                            data-schedule="{{ job.schedule|default('Non précisé')|e('html_attr') }}"
-                            data-salary="{{ job.salary and job.salary > 0 ? job.salary|number_format(0, ',', ' ') ~ ' € / an' : 'Non renseigné' }}"
-                            data-job-url="{{ path('app_job_show', {id: job.id}) }}"
-                        >
-                            En savoir plus
-                        </button>
+                        <a class="public-card-button"
+                           href="{{ path('app_job_show', {id: job.id}) }}">
+                            Voir l'offre
+                        </a>
 
                         {% if is_granted('ROLE_USER') and not is_granted('ROLE_COMPANY') and not is_granted('ROLE_ADMIN') %}
-                            {# <a class="public-card-secondary" href="{{ path('app_job_apply', {id: job.id}) }}">
-                                Candidater <span aria-hidden="true">→</span>
-                            </a> #}
-
-                            <form action="{{ path('app_job_apply', {id: job.id}) }}" method="post">
-                                <input type="hidden" value="{{ job.id }}" name="job">
-                                <input type="hidden" value="{{ job.company.id }}" name="company">
-                                <input type="hidden" name="_token" value="{{ csrf_token('apply' ~ job.id) }}"> 
-                                <button>postuler</button>
-                            </form>
+                            {% if job.company %}
+                                <form action="{{ path('app_job_apply', {id: job.id}) }}" method="post">
+                                    <input type="hidden" name="company" value="{{ job.company.id }}">
+                                    <input type="hidden" name="_token"
+                                           value="{{ csrf_token('apply' ~ job.id) }}">
+                                    <button type="submit" class="job-apply-button">Postuler</button>
+                                </form>
+                            {% endif %}
+                        {% elseif not app.user %}
+                            <a class="job-login-link" href="{{ path('secu.login') }}">
+                                Connectez-vous pour postuler
+                            </a>
                         {% endif %}
                     </div>
                 </article>
             {% else %}
                 <div class="empty-state">
-                    <h3>
-                        {% if keyword|default('') or city|default('') %}
-                            Aucune offre trouvée
-                        {% else %}
-                            Aucune offre disponible pour le moment
-                        {% endif %}
-                    </h3>
-                    <p>
-                        {% if keyword|default('') or city|default('') %}
-                            Essaie avec d'autres mots-clés ou une autre ville.
-                        {% else %}
-                            Les nouvelles opportunités apparaîtront ici.
-                        {% endif %}
-                    </p>
-                    {% if keyword|default('') or city|default('') %}
-                        <a href="{{ path('app_job_index') }}">Voir toutes les offres</a>
-                    {% endif %}
+                    <h3>Aucune offre trouvée</h3>
+                    <p>Modifiez vos critères ou réinitialisez les filtres pour élargir la recherche.</p>
+                    <a href="{{ path('app_job_index') }}">Voir toutes les offres</a>
                 </div>
             {% endfor %}
         </div>

@@ -6,7 +6,6 @@ use App\Entity\User;
 use App\Form\UserType;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -36,46 +35,60 @@ final class UserController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_user_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function show(User $user, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
+    #[IsGranted('ROLE_USER')]
+    public function show(User $user): Response
     {
-        try {
-            $userIdentifier = $this->getUser()->getUserIdentifier();
-            $tokenUser = $entityManager->getRepository(User::class)->findOneBy(['email' => $userIdentifier]);
-            if (!$tokenUser instanceof User) {
-                throw new Exception("Error Processing Request", 1);
-            }
+        $currentUser = $this->getUser();
 
-            if ($user->getId() !== $tokenUser->getId()) {
-                throw $this->createAccessDeniedException("Acces denied: Other user profile");
-            }
-
-            return $this->render('user/show.html.twig', [
-                'user' => $user,
-            ]);
-        } catch (\Throwable $th) {
-            $logger->error($th->getMessage());
-            return $this->redirectToRoute('app_user_show', ['id' => $tokenUser->getId()]);
+        if (
+            !$currentUser instanceof User
+            || (
+                !$this->isGranted('ROLE_ADMIN')
+                && $user->getId() !== $currentUser->getId()
+            )
+        ) {
+            throw $this->createAccessDeniedException(
+                'Vous ne pouvez pas consulter le profil de cet utilisateur.'
+            );
         }
+
+        return $this->render('user/show.html.twig', [
+            'user' => $user,
+        ]);
     }
 
-    #[Route('/{id}/edit', name: 'app_user_edit', requirements: ['id' => '\d+'], methods: ['GET', 'PUT'])]
-    public function edit(Request $request, User $user, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
-    {
-        try {
-            $userIdentifier = $this->getUser()->getUserIdentifier();
-            $tokenUser = $entityManager->getRepository(User::class)->findOneBy(['email' => $userIdentifier]);
-            if (!$user instanceof User) {
-                throw new Exception("Error Processing Request", 1);
-            }
+    #[Route('/{id}/edit', name: 'app_user_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST', 'PUT'])]
+    #[IsGranted('ROLE_USER')]
+    public function edit(
+        Request $request,
+        User $user,
+        EntityManagerInterface $entityManager,
+        LoggerInterface $logger
+    ): Response {
+        $currentUser = $this->getUser();
 
-            if ($user->getId() !== $tokenUser->getId()) {
-                throw $this->createAccessDeniedException("Acces denied: Other user profile");
-            }
+        if (
+            !$currentUser instanceof User
+            || (
+                !$this->isGranted('ROLE_ADMIN')
+                || $user->getId() !== $currentUser->getId()
+            )
+        ) {
+            throw $this->createAccessDeniedException(
+                'Vous ne pouvez pas modifier le profil de cet utilisateur.'
+            );
+        }
+
+        try {
             $form = $this->createForm(UserType::class, $user);
             $form->handleRequest($request);
 
             if ($form->isSubmitted() && $form->isValid()) {
                 $entityManager->flush();
+
+                if ($this->isGranted('ROLE_ADMIN')) {
+                    return $this->redirectToRoute('app_admin_users');
+                }
 
                 return $this->redirectToRoute('app_user_index');
             }
@@ -84,33 +97,80 @@ final class UserController extends AbstractController
                 'user' => $user,
                 'form' => $form,
             ]);
-        } catch (\Throwable $th) {
-            $logger->error($th->getMessage());
-            return $this->redirectToRoute('app_user_edit', ['id' => $tokenUser->getId()]);
+        } catch (\Throwable $exception) {
+            $logger->error('Erreur lors de la modification utilisateur : ' . $exception->getMessage());
+            throw $exception;
         }
     }
 
-    #[Route('/{id}', name: 'app_user_delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
-    public function delete(Request $request, User $user, EntityManagerInterface $entityManager): Response
-    {
-        if ($this->isCsrfTokenValid('delete' . $user->getId(), $request->getPayload()->getString('_token'))) {
-            $entityManager->remove($user);
-            $entityManager->flush();
+    #[Route('/{id}', name: 'app_user_delete', requirements: ['id' => '\d+'], methods: ['POST', 'DELETE'])]
+    #[IsGranted('ROLE_USER')]
+    public function delete(
+        Request $request,
+        User $user,
+        EntityManagerInterface $entityManager
+    ): Response {
+        $currentUser = $this->getUser();
+
+        if (
+            !$currentUser instanceof User
+            || (
+                !$this->isGranted('ROLE_ADMIN')
+                || $user->getId() !== $currentUser->getId()
+            )
+        ) {
+            throw $this->createAccessDeniedException(
+                'Vous ne pouvez pas supprimer le compte de cet utilisateur.'
+            );
         }
 
-        return $this->redirectToRoute('app_user_index', [], Response::HTTP_SEE_OTHER);
+        if (
+            !$this->isCsrfTokenValid(
+                'delete' . $user->getId(),
+                $request->request->getString('_token')
+            )
+        ) {
+            throw $this->createAccessDeniedException('Token CSRF invalide.');
+        }
+
+        $isAdmin = $this->isGranted('ROLE_ADMIN');
+
+        $entityManager->remove($user);
+        $entityManager->flush();
+
+        if ($isAdmin) {
+            return $this->redirectToRoute('app_admin_users', [], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->redirectToRoute('app_home', [], Response::HTTP_SEE_OTHER);
     }
 
     #[Route('/applications', name: 'app_user_applications', methods: ['GET'])]
-    public function getApplication(Request $request, UserRepository $userRepository): Response
+    #[IsGranted('ROLE_USER')]
+    public function getApplication(UserRepository $userRepository): Response
     {
-        $user = $userRepository->findOneBy(['email' => $this->getUser()->getUserIdentifier()]);
-        if ($user->getCompany() !== null) {
-            $jobs = $user->getCompany()->getJobs();
-            return $this->render('company/applications.html.twig', ['jobs' => $jobs]);
+        $currentUser = $this->getUser();
 
+        if (!$currentUser instanceof User) {
+            throw $this->createAccessDeniedException();
         }
 
-        return $this->render('user/applications.html.twig', ['applications' => $user->getApplications()]);
+        $user = $userRepository->findOneBy([
+            'email' => $currentUser->getUserIdentifier(),
+        ]);
+
+        if (!$user) {
+            throw $this->createNotFoundException('Utilisateur introuvable.');
+        }
+
+        if ($user->getCompany() !== null) {
+            return $this->render('company/applications.html.twig', [
+                'jobs' => $user->getCompany()->getJobs(),
+            ]);
+        }
+
+        return $this->render('user/applications.html.twig', [
+            'applications' => $user->getApplications(),
+        ]);
     }
 }

@@ -26,14 +26,16 @@
             <a href="{{ path('app_company_index') }}">Gérer les entreprises</a>
             <a href="{{ path('app_admin_users') }}">Gérer les utilisateurs</a>
             <a href="{{ path('app_user_applications') }}">Gérer les candidatures</a>
+
         {% elseif is_granted('ROLE_COMPANY') %}
             <a href="{{ path('app_job_index') }}">Mes offres</a>
-            <span class="burger-menu-disabled">Mes candidats</span>
+            <a href="{{ path('app_user_applications') }}">Mes candidats</a>
             <a href="{{ path('app_company_index') }}">Entreprises</a>
             <span class="burger-menu-disabled">Mes documents</span>
             <span class="burger-menu-disabled">Messagerie</span>
+
         {% else %}
-            <span class="burger-menu-disabled">Mes candidatures</span>
+            <a href="{{ path('app_user_applications') }}">Mes candidatures</a>
             <span class="burger-menu-disabled">Offres enregistrées</span>
             <span class="burger-menu-disabled">Mes documents</span>
             <span class="burger-menu-disabled">Messagerie</span>
