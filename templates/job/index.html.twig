@@ -6,9 +6,7 @@
 <section class="jobs-hero">
     <div class="container">
         <p class="eyebrow">JOBBOARD · CANDIDATS & ENTREPRISES</p>
-
         <h1>Trouvez le poste qui vous correspond.</h1>
-
         <p class="hero-description">
             Explorez les opportunités professionnelles et donnez un nouvel
             élan à votre carrière.
@@ -21,8 +19,8 @@
                     type="search"
                     id="keyword"
                     name="keyword"
+                    value="{{ keyword }}"
                     placeholder="Ex. : développeur web"
-                    {# value="{{ keyword }}" #}
                 >
             </div>
 
@@ -32,8 +30,8 @@
                     type="text"
                     id="city"
                     name="city"
+                    value="{{ city }}"
                     placeholder="Ex. : Rennes"
-                    {# value="{{ city }}" #}
                 >
             </div>
 
@@ -58,13 +56,10 @@
             <aside class="jobs-filters" aria-label="Filtres de recherche">
                 <div class="jobs-filters-heading">
                     <h3>Filtres</h3>
-                    <a class="filters-reset" href="{{ path('app_job_index') }}">
-                        Réinitialiser
-                    </a>
+                    <a class="filters-reset" href="{{ path('app_job_index') }}">Réinitialiser</a>
                 </div>
                 <p class="filters-placeholder">
-                    Utilisez la recherche par métier et par ville pour affiner
-                    les résultats.
+                    Affinez votre recherche par métier et par ville grâce aux champs ci-dessus.
                 </p>
             </aside>
         {% endif %}
@@ -74,14 +69,14 @@
                 <article class="job-card">
                     <div class="job-card-main">
                         <p class="job-card-company">
-                            {% if job.company %}
-                                {{ job.company.name }}
-                            {% else %}
-                                Entreprise
-                            {% endif %}
+                            {{ job.company ? job.company.name : 'Entreprise' }}
                         </p>
 
-                        <h3 class="job-card-title">{{ job.title }}</h3>
+                        <h3 class="job-card-title">
+                            <a href="{{ path('app_job_show', {id: job.id}) }}">
+                                {{ job.title }}
+                            </a>
+                        </h3>
 
                         <p class="job-card-location">
                             <span aria-hidden="true">📍</span>

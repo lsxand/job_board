@@ -4,16 +4,27 @@
             JobBoard
         </a>
 
-        {% if app.user %}
-            <nav class="main-nav" aria-label="Navigation utilisateur">
-                <span class="user-name">
-                    Bonjour {{ app.user.userIdentifier }}
-                </span>
+        <nav class="header-navigation" aria-label="Navigation principale">
+            <a href="{{ path('app_job_index') }}">Offres</a>
+            <a href="{{ path('app_company_index') }}">Entreprises</a>
+            <a href="{{ path('app_about') }}">À propos</a>
 
-                <a href="{{ logout_path() }}" class="nav-link">
+            {% if app.user %}
+                <a href="{{ logout_path() }}" class="header-action header-action-blue">
                     Déconnexion
                 </a>
-            </nav>
+            {% else %}
+                <a href="{{ path('secu.login') }}" class="header-action header-action-brown">
+                    Connexion
+                </a>
+            {% endif %}
+        </nav>
+
+        {% if app.user %}
+            <div class="header-user">
+                <span class="user-name">Bonjour {{ app.user.firstname }}</span>
+                {% include 'components/_burger_user.html.twig' %}
+            </div>
         {% else %}
             {% include 'components/_burger_guest.html.twig' %}
         {% endif %}

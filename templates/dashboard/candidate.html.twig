@@ -1,0 +1,89 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon espace candidat — JobBoard{% endblock %}
+
+{% block body %}
+<div class="dashboard-layout">
+    {% include 'components/_dashboard_sidebar.html.twig' %}
+
+    <main class="dashboard-main candidate-dashboard">
+        <header class="dashboard-welcome">
+            <span class="eyebrow">ESPACE CANDIDAT</span>
+            <h1>Bonjour {{ app.user.firstname }} 👋</h1>
+            <p>Retrouvez vos démarches et poursuivez votre recherche d'emploi.</p>
+        </header>
+
+        <section class="dashboard-stats" aria-label="Résumé de votre activité">
+            <article class="dashboard-card">
+                <span class="dashboard-card-icon">📄</span>
+                <h2>Mes candidatures</h2>
+                <p class="dashboard-card-value">—</p>
+                <span class="dashboard-card-note">Suivi prochainement disponible</span>
+            </article>
+
+            <article class="dashboard-card">
+                <span class="dashboard-card-icon">♡</span>
+                <h2>Offres enregistrées</h2>
+                <p class="dashboard-card-value">—</p>
+                <span class="dashboard-card-note">Favoris prochainement disponibles</span>
+            </article>
+
+            <article class="dashboard-card">
+                <span class="dashboard-card-icon">📁</span>
+                <h2>Mes documents</h2>
+                <p class="dashboard-card-value">—</p>
+                <span class="dashboard-card-note">Espace en préparation</span>
+            </article>
+        </section>
+
+        <section class="dashboard-panel">
+            <div class="dashboard-section-heading">
+                <div>
+                    <span class="eyebrow">VOTRE PARCOURS</span>
+                    <h2>Reprendre ma recherche</h2>
+                </div>
+                <a class="dashboard-text-link" href="{{ path('app_job_index') }}">
+                    Voir les offres →
+                </a>
+            </div>
+
+            <p class="dashboard-empty">
+                Explorez les offres disponibles et trouvez votre prochaine opportunité.
+            </p>
+
+            <a class="dashboard-primary-button" href="{{ path('app_job_index') }}">
+                Découvrir les offres d'emploi
+            </a>
+        </section>
+
+        <section class="dashboard-shortcuts">
+            <a class="dashboard-shortcut" href="{{ path('app_company_index') }}">
+                <span class="dashboard-shortcut-icon">🏢</span>
+                <span>
+                    <strong>Découvrir les entreprises</strong>
+                    <small>Consulter les entreprises référencées</small>
+                </span>
+                <span aria-hidden="true">→</span>
+            </a>
+
+            <div class="dashboard-shortcut dashboard-shortcut-disabled">
+                <span class="dashboard-shortcut-icon">💬</span>
+                <span>
+                    <strong>Messagerie</strong>
+                    <small>Disponible après la mise en place du backend</small>
+                </span>
+                <span class="dashboard-coming-soon">Bientôt</span>
+            </div>
+
+            <div class="dashboard-shortcut dashboard-shortcut-disabled">
+                <span class="dashboard-shortcut-icon">📂</span>
+                <span>
+                    <strong>Gérer mes documents</strong>
+                    <small>Espace en cours de préparation</small>
+                </span>
+                <span class="dashboard-coming-soon">Bientôt</span>
+            </div>
+        </section>
+    </main>
+</div>
+{% endblock %}

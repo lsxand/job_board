@@ -3,25 +3,59 @@
 {% block title %}Entreprises — JobBoard{% endblock %}
 
 {% block body %}
-<section class="container">
-    <h1>Découvrir les entreprises</h1>
-    <p>Explorez les entreprises et découvrez leurs opportunités professionnelles.</p>
+<section class="company-hero">
+    <div class="container">
+        <p class="eyebrow">DÉCOUVRIR LES ENTREPRISES</p>
+        <h1>Les entreprises qui recrutent</h1>
+        <p>
+            Explorez les entreprises et découvrez leurs opportunités professionnelles.
+        </p>
+    </div>
+</section>
 
-    <div class="company-list" id="company-list">
+<section class="container company-results">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">NOS ENTREPRISES</p>
+            <h2>Découvrez leur univers</h2>
+        </div>
+        <span class="results-label">
+            {{ companies|length }} entreprise{{ companies|length > 1 ? 's' : '' }}
+        </span>
+    </div>
+
+    <div class="company-list">
         {% for company in companies %}
             <article class="company-card">
-                <h2>{{ company.name }}</h2>
+                <div class="company-card-heading">
+                    <span class="company-initial">
+                        {{ company.name|first|upper }}
+                    </span>
+                    <div>
+                        <h2>{{ company.name }}</h2>
+                        <span class="company-job-count">
+                            {{ company.jobs|length }}
+                            offre{{ company.jobs|length > 1 ? 's' : '' }}
+                        </span>
+                    </div>
+                </div>
 
-                {% if company.description %}
-                    <p>{{ company.description }}</p>
-                {% else %}
-                    <p>Découvrez les offres de cette entreprise.</p>
-                {% endif %}
+                <p class="company-description">
+                    {{ company.description ?: 'Découvrez les offres et les opportunités de cette entreprise.' }}
+                </p>
 
-                <p>{{ company.jobs|length }} offre{{ company.jobs|length > 1 ? 's' : '' }}</p>
+                <a
+                    class="company-card-link"
+                    href="{{ path('app_company_show', {id: company.id}) }}"
+                >
+                    Découvrir l'entreprise →
+                </a>
             </article>
         {% else %}
-            <p class="empty-state">Aucune entreprise disponible pour le moment.</p>
+            <div class="empty-state">
+                <h3>Aucune entreprise disponible</h3>
+                <p>Les entreprises apparaîtront ici dès qu'elles seront référencées.</p>
+            </div>
         {% endfor %}
     </div>
 </section>
