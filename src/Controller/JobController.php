@@ -14,6 +14,7 @@ use App\Form\JobType;
 use Psr\Log\LoggerInterface;
 use App\Repository\JobRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -26,10 +27,10 @@ final class JobController extends AbstractController
     #[Route(name: 'app_job_index', methods: ['GET'])]
     public function index(Request $request, JobRepository $jobRepository): Response
     {
-        $keyword = htmlspecialchars(trim((string) $request->query->get('keyword') ?? ''));
-        $city = htmlspecialchars(trim((string) $request->query->get('city') ?? ''));
-        $type = htmlspecialchars(trim((string) $request->query->get('type') ?? ''));
-        $schedule = htmlspecialchars(trim((string) $request->query->get('schedule') ?? ''));
+        $keyword = trim((string) $request->query->get('keyword', ''));
+        $city = trim((string) $request->query->get('city', ''));
+        $type = trim((string) $request->query->get('type', ''));
+        $schedule = trim((string) $request->query->get('schedule', ''));
 
         $availableRegions = [
             'Bretagne' => [[22000, 22999], [29000, 29999], [35000, 35999], [56000, 56999]],
@@ -111,7 +112,7 @@ final class JobController extends AbstractController
     }
 
     #[Route('/new', name: 'app_job_new', methods: ['GET', 'POST'])]
-    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_COMPANY")'))]
+    // #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_COMPANY")'))]
     public function new(Request $request, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
     {
         try {
@@ -170,6 +171,7 @@ final class JobController extends AbstractController
             $form->handleRequest($request);
 
             if ($form->isSubmitted() && $form->isValid()) {
+                $entityManager->persist($job);
                 $entityManager->flush();
 
                 return $this->redirectToRoute('app_job_index', [], Response::HTTP_SEE_OTHER);
@@ -195,7 +197,7 @@ final class JobController extends AbstractController
             $user = $entityManager->getRepository(User::class)->findOneBy(['email' => $tokenUser]);
             
             foreach ($user->getRoles() as $key => $value) {
-                if ($value == 'ROLE_ADMIN') {
+                if ($value == 'ROLE_ADMIN' && $this->isCsrfTokenValid('delete' . $job->getId(), $request->getPayload()->getString('_token'))) {
                     $entityManager->remove($job);
                     $entityManager->flush();
                 }

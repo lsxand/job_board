@@ -13,6 +13,7 @@ class UserType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $user = $builder->getData();
         $builder
             ->add('email')
             ->add('firstname')
@@ -21,9 +22,12 @@ class UserType extends AbstractType
             ->add('address')
             ->add('postal_code')
             ->add('city')
-            ->add('graduate')
-            ->add('company', CompanyType::class)
         ;
+        if ($user?->getCompany() !== null) {
+            $builder->add('company', CompanyType::class);
+        } else {
+            $builder->add('graduate');
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void

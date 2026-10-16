@@ -5,9 +5,12 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Form\UserType;
 use App\Repository\UserRepository;
+use App\Service\SecurityService;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -104,11 +107,12 @@ final class UserController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_user_delete', requirements: ['id' => '\d+'], methods: ['POST', 'DELETE'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted(new Expression('is_granted("ROLE_USER") or is_granted("ROLE_COMPANY") or is_granted("ROLE_ADMIN")'))]
     public function delete(
         Request $request,
         User $user,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        Security $security
     ): Response {
         $currentUser = $this->getUser();
 
@@ -133,16 +137,17 @@ final class UserController extends AbstractController
             throw $this->createAccessDeniedException('Token CSRF invalide.');
         }
 
-        $isAdmin = $this->isGranted('ROLE_ADMIN');
-
         $entityManager->remove($user);
         $entityManager->flush();
 
-        if ($isAdmin) {
+
+        if ($this->isGranted('ROLE_ADMIN')) {
             return $this->redirectToRoute('app_admin_users', [], Response::HTTP_SEE_OTHER);
         }
 
-        return $this->redirectToRoute('app_home', [], Response::HTTP_SEE_OTHER);
+
+        $response = $security->logout(false);
+        return $response ?? $this->redirectToRoute('app_home', [], Response::HTTP_SEE_OTHER);
     }
 
     #[Route('/applications', name: 'app_user_applications', methods: ['GET'])]
