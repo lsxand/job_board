@@ -2,8 +2,10 @@
 
 namespace App\Repository;
 
+use App\Entity\Application;
 use App\Entity\Company;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -11,17 +13,36 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class CompanyRepository extends ServiceEntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
-    {
+    public function __construct(
+        private EntityManagerInterface $entityManager,
+        ManagerRegistry $registry
+    ) {
         parent::__construct($registry, Company::class);
     }
 
-    public function registerCompany(Company $company): void {
-        $this->getEntityManager()->persist($company);
-        $this->getEntityManager()->flush();
+    public function registerCompany(Company $company): void
+    {
+        $this->entityManager->persist($company);
+        $this->entityManager->flush();
+        return;
     }
 
-//    /**
+    public function removeCompany(Company $company, $user): void
+    {
+        $this->entityManager->remove($company);
+        $this->entityManager->remove($user);
+        $this->entityManager->flush();
+        return;
+    }
+    
+    public function removeCandidate(Application $application): void
+    {
+        $this->entityManager->remove($application);
+        $this->entityManager->flush();
+        return;
+
+    }
+    //    /**
 //     * @return Company[] Returns an array of Company objects
 //     */
 //    public function findByExampleField($value): array
@@ -36,7 +57,7 @@ class CompanyRepository extends ServiceEntityRepository
 //        ;
 //    }
 
-//    public function findOneBySomeField($value): ?Company
+    //    public function findOneBySomeField($value): ?Company
 //    {
 //        return $this->createQueryBuilder('c')
 //            ->andWhere('c.exampleField = :val')

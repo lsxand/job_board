@@ -3,7 +3,9 @@
 
 namespace App\Service;
 
+use App\Entity\Application;
 use App\Entity\Company;
+use App\Repository\CompanyRepository;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
@@ -12,7 +14,8 @@ class CompanyService
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
-        private UserRepository $userRepository
+        private UserRepository $userRepository,
+        private CompanyRepository $companyRepository
     ) {
     }
 
@@ -24,9 +27,16 @@ class CompanyService
         }
 
         $user = $this->userRepository->findOneBy(['company' => $company]);
-        $this->entityManager->remove($company);
-        $this->entityManager->remove($user);
-        $this->entityManager->flush();
+        $this->companyRepository->removeCompany($company, $user);
+        return;
+    }
 
+    public function removeCandidate(Application $application): void
+    {
+        if (!$application instanceof Application) {
+            throw new Exception('Object of Application::class expected',1);
+        }
+        $this->companyRepository->removeCandidate($application);
+        return;
     }
 }

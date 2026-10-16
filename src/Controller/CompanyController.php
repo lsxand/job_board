@@ -2,8 +2,11 @@
 
 namespace App\Controller;
 
+use App\Entity\Application;
 use App\Entity\Company;
+use App\Entity\User;
 use App\Repository\CompanyRepository;
+use App\Repository\UserRepository;
 use App\Service\CompanyService;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -53,16 +56,44 @@ final class CompanyController extends AbstractController
                 throw $this->createAccessDeniedException('Vous ne pouvez supprimé cette company.');
             }
             $companyService->deleteCompany($company);
+            $this->addFlash('success', 'Entrepise supprimée!');
             return $this->redirectToRoute('app_company_index');
 
         } catch (\Throwable $th) {
-            //throw $th;
-            $logger->error(sprintf('Delete comany admin route: ', $th->getMessage()));
+            $logger->error('Delete comany admin route: ' . $th->getMessage(), ['exception' => $th]);
+            $this->addFlash('error', 'Une erreur est survenue.');
             return $this->render('company/index.html.twig', [
                 'error' => 'Error: ' . $th->getMessage(),
                 'companies' => $companyRepository->findAll()
             ]);
         }
+    }
 
+    #[Route('/candidate/{id}', name: 'app_company_show_candidate', requirements: ['id' => '\d+'], methods: ['GET'])]
+    #[IsGranted('ROLE_COMPANY')]
+    public function showCandidate(User $user, LoggerInterface $logger): Response
+    {
+        try {
+            return $this->render('user/show.html.twig', ['user' => $user]);
+        } catch (\Throwable $th) {
+            $logger->error('Error on show candidate: ' . $th->getMessage(), ['exception' => $th]);
+            $this->addFlash('error', 'Une erreur est survenue.');
+            return $this->redirectToRoute('app_user_applications');
+        }
+
+    }
+    // Remove Application of candidate
+    #[Route('/application/{id}', name: 'app_company_delete_application', methods: ['POST', 'DELETE'])]
+    public function removeCandidate(Application $application, CompanyService $companyService, LoggerInterface $logger): Response
+    {
+        try {
+            $companyService->removeCandidate($application);
+            $this->addFlash('success','Candidat supprimé!');
+            return $this->redirectToRoute('app_user_applications');
+        } catch (\Throwable $th) {
+            $logger->error('Error on delete application candidate: ' . $th->getMessage(), ['exception' => $th]);
+            $this->addFlash('error', 'Une erreur est survenue.');
+            return $this->redirectToRoute('app_user_applications');
+        }
     }
 }
