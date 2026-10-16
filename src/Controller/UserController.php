@@ -5,7 +5,6 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Form\UserType;
 use App\Repository\UserRepository;
-use App\Service\SecurityService;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -26,6 +25,17 @@ final class UserController extends AbstractController
         return $this->render('admin/users.html.twig', [
             'users' => $userRepository->findAll(),
         ]);
+    }
+
+    #[Route('/user/dashboard', name: 'app_dashboard', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+    public function dashboard(): Response
+    {
+        if ($this->isGranted('ROLE_COMPANY') || $this->isGranted('ROLE_ADMIN')) {
+            throw $this->createAccessDeniedException();
+        }
+
+        return $this->render('dashboard/candidate.html.twig');
     }
 
     #[Route(name: 'app_user_index', methods: ['GET'])]
@@ -54,7 +64,7 @@ final class UserController extends AbstractController
                 'Vous ne pouvez pas consulter le profil de cet utilisateur.'
             );
         }
-
+        $this->addFlash('error', 'Une erreur est survenue.');
         return $this->render('user/show.html.twig', [
             'user' => $user,
         ]);
@@ -90,19 +100,21 @@ final class UserController extends AbstractController
                 $entityManager->flush();
 
                 if ($this->isGranted('ROLE_ADMIN')) {
+                    $this->addFlash('success', 'Utilisateur modifié avec succès!');
                     return $this->redirectToRoute('app_admin_users');
                 }
-
+                $this->addFlash('success', 'Profil modifié avec succès!');
                 return $this->redirectToRoute('app_user_index');
             }
-
+            $this->addFlash('error', 'Une erreur est survenue.');
             return $this->render('user/edit.html.twig', [
                 'user' => $user,
                 'form' => $form,
             ]);
-        } catch (\Throwable $exception) {
-            $logger->error('Erreur lors de la modification utilisateur : ' . $exception->getMessage());
-            throw $exception;
+        } catch (\Throwable $th) {
+            $logger->error('Error during user update: ' . $th->getMessage(), ['exception' => $th]);
+            $this->addFlash('error', 'Une erreur est survenue.');
+            return $this->redirectToRoute('app_dashboard');
         }
     }
 
@@ -111,8 +123,9 @@ final class UserController extends AbstractController
     public function delete(
         Request $request,
         User $user,
-        EntityManagerInterface $entityManager,
-        Security $security
+        UserRepository $userRepository,
+        Security $security,
+        LoggerInterface $logger
     ): Response {
         $currentUser = $this->getUser();
 
@@ -137,17 +150,24 @@ final class UserController extends AbstractController
             throw $this->createAccessDeniedException('Token CSRF invalide.');
         }
 
-        $entityManager->remove($user);
-        $entityManager->flush();
 
 
-        if ($this->isGranted('ROLE_ADMIN')) {
-            return $this->redirectToRoute('app_admin_users', [], Response::HTTP_SEE_OTHER);
+        try {
+            if ($this->isGranted('ROLE_ADMIN')) {
+                $userRepository->deleteUser($user);
+                $this->addFlash('success', 'Utilisateur supprimé!');
+                return $this->redirectToRoute('app_admin_users');
+            }
+
+            $userRepository->deleteUser($user);
+            $response = $security->logout(false);
+            $this->addFlash('success', 'Utilisateur supprimé!');
+            return $response ?? $this->redirectToRoute('app_home');
+        } catch (\Throwable $th) {
+            $logger->error('Error during user delete: ' . $th->getMessage(), ['exception' => $th]);
+            $this->addFlash('error', 'Une erreur est survenue.');
+            return $this->redirectToRoute('app_job_index');
         }
-
-
-        $response = $security->logout(false);
-        return $response ?? $this->redirectToRoute('app_home', [], Response::HTTP_SEE_OTHER);
     }
 
     #[Route('/applications', name: 'app_user_applications', methods: ['GET'])]

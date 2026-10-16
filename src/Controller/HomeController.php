@@ -16,4 +16,10 @@ final class HomeController extends AbstractController
         $jobs = $em->getRepository(Job::class)->findAll();
         return $this->render('job/index.html.twig', ['jobs' => $jobs]);
     }
+
+    #[Route('/about', name: 'app_about', methods: ['GET'])]
+    public function about(): Response
+    {
+        return $this->render('pages/about.html.twig');
+    }
 }
