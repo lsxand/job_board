@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Mon espace candidat — JobBoard{% endblock %}
+{% block title %}Mon tableau de bord — JobBoard{% endblock %}
 
 {% block body %}
 <div class="dashboard-layout">
@@ -9,30 +9,24 @@
     <main class="dashboard-main candidate-dashboard">
         <header class="dashboard-welcome">
             <span class="eyebrow">ESPACE CANDIDAT</span>
-            <h1>Bonjour {{ app.user.firstname }} 👋</h1>
+            <h1>Bonjour {{ app.user.firstname|default('') }} 👋</h1>
             <p>Retrouvez vos démarches et poursuivez votre recherche d'emploi.</p>
         </header>
 
-        <section class="dashboard-stats" aria-label="Résumé de votre activité">
+        <section class="dashboard-stats" aria-label="Résumé de votre espace candidat">
             <article class="dashboard-card">
-                <span class="dashboard-card-icon">📄</span>
+                <span class="dashboard-card-icon" aria-hidden="true">▤</span>
                 <h2>Mes candidatures</h2>
                 <p class="dashboard-card-value">—</p>
-                <span class="dashboard-card-note">Suivi prochainement disponible</span>
+                <span class="dashboard-card-note">Suivi de vos démarches</span>
             </article>
 
-            <article class="dashboard-card">
-                <span class="dashboard-card-icon">♡</span>
-                <h2>Offres enregistrées</h2>
-                <p class="dashboard-card-value">—</p>
-                <span class="dashboard-card-note">Favoris prochainement disponibles</span>
-            </article>
-
-            <article class="dashboard-card">
-                <span class="dashboard-card-icon">📁</span>
+            <article class="dashboard-card dashboard-card-disabled"
+                     aria-disabled="true">
+                <span class="dashboard-card-icon" aria-hidden="true">▧</span>
                 <h2>Mes documents</h2>
                 <p class="dashboard-card-value">—</p>
-                <span class="dashboard-card-note">Espace en préparation</span>
+                <span class="dashboard-card-note">Disponible en V3</span>
             </article>
         </section>
 
@@ -42,9 +36,6 @@
                     <span class="eyebrow">VOTRE PARCOURS</span>
                     <h2>Reprendre ma recherche</h2>
                 </div>
-                <a class="dashboard-text-link" href="{{ path('app_job_index') }}">
-                    Voir les offres →
-                </a>
             </div>
 
             <p class="dashboard-empty">
@@ -52,13 +43,22 @@
             </p>
 
             <a class="dashboard-primary-button" href="{{ path('app_job_index') }}">
-                Découvrir les offres d'emploi
+                Découvrir les offres d'emploi <span aria-hidden="true">→</span>
             </a>
         </section>
 
-        <section class="dashboard-shortcuts">
+        <section class="dashboard-shortcuts" aria-label="Accès rapides">
+            <a class="dashboard-shortcut" href="{{ path('app_user_edit', {id: app.user.id}) }}">
+                <span class="dashboard-shortcut-icon" aria-hidden="true">♙</span>
+                <span>
+                    <strong>Modifier mon profil</strong>
+                    <small>Mettre à jour vos informations personnelles</small>
+                </span>
+                <span aria-hidden="true">→</span>
+            </a>
+
             <a class="dashboard-shortcut" href="{{ path('app_company_index') }}">
-                <span class="dashboard-shortcut-icon">🏢</span>
+                <span class="dashboard-shortcut-icon" aria-hidden="true">▦</span>
                 <span>
                     <strong>Découvrir les entreprises</strong>
                     <small>Consulter les entreprises référencées</small>
@@ -66,22 +66,13 @@
                 <span aria-hidden="true">→</span>
             </a>
 
-            <div class="dashboard-shortcut dashboard-shortcut-disabled">
-                <span class="dashboard-shortcut-icon">💬</span>
+            <div class="dashboard-shortcut dashboard-shortcut-disabled" aria-disabled="true">
+                <span class="dashboard-shortcut-icon" aria-hidden="true">☏</span>
                 <span>
                     <strong>Messagerie</strong>
-                    <small>Disponible après la mise en place du backend</small>
+                    <small>Fonctionnalité prévue en V3</small>
                 </span>
-                <span class="dashboard-coming-soon">Bientôt</span>
-            </div>
-
-            <div class="dashboard-shortcut dashboard-shortcut-disabled">
-                <span class="dashboard-shortcut-icon">📂</span>
-                <span>
-                    <strong>Gérer mes documents</strong>
-                    <small>Espace en cours de préparation</small>
-                </span>
-                <span class="dashboard-coming-soon">Bientôt</span>
+                <span class="dashboard-coming-soon">V3</span>
             </div>
         </section>
     </main>

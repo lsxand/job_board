@@ -17,9 +17,8 @@ final class JobService
     public function applyExist(Job $job, User $thisUser): bool
     {
         $applications = $job->getApplications();
-        $user  = $this->entityManager->getRepository(User::class)->findOneBy(['email' => $thisUser->getUserIdentifier()]);
         foreach ($applications as $application) {
-            if ($application->getId() === $user->getId()) {
+            if ($application->getUser()?->getId() === $thisUser->getId()) {
                 return true;
             }
         }
