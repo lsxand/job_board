@@ -23,13 +23,14 @@ class JobType extends AbstractType
             ->add('address')
             ->add('postal_code')
             ->add('city')
+            ->add('company', CompanyType::class)
         ;
-        if ($options['admin-creation']) {
-            $builder->add('company', EntityType::class, [
-                'class' => CompanyType::class,
-                'choice_label' => 'name'
-            ]);
-        }
+        // if ($options['admin-creation'] || $options['company-creation']) {
+        //     $builder->add('company', EntityType::class, [
+        //         'class' => CompanyType::class,
+        //         'choice_label' => 'name'
+        //     ]);
+        // }
     }
 
     public function configureOptions(OptionsResolver $resolver): void

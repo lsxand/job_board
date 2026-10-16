@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Company;
 use App\Entity\Job;
 use App\Form\JobType;
 use App\Repository\CompanyRepository;
@@ -19,15 +20,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[Route(path: "/admin", name: "app_admin")]
 final class AdminController extends AbstractController
 {
-    // #[Route('/admin', name: 'app_admin_index')]
-    // #[IsGranted('ROLE_ADMIN')]
-    // public function index(): Response
-    // {
-    //     return $this->render('admin/index.html.twig', [
-    //         'controller_name' => 'AdminController',
-    //     ]);
-    // }
-
     #[Route('/new/user', name: 'app_admin_new_user')]
     #[IsGranted('ROLE_ADMIN')]
     public function newUser(Request $request, SecurityService $securityService, LoggerInterface $logger, UserRepository $userRepository): Response
@@ -39,58 +31,67 @@ final class AdminController extends AbstractController
             throw $this->createAccessDeniedException('Token CSRF invalide.');
         }
         try {
-            $data = $request->request->all();
-            foreach ($data as $key => $value) {
-                $data[$key] = htmlspecialchars(trim($value));
-            }
-
             if (empty($request->request->get('name')) && empty($request->request->get('siret'))) {
-
-                $securityService->registerUser($request->request->all());
-                return $this->redirectToRoute('app_admin_users', ['users' => $userRepository->findAll()]);
+                $data = $request->request->all();
+                foreach ($data as $key => $value) {
+                    $data[$key] = htmlspecialchars(trim($value));
+                }
+                if (!$securityService->registerUser($data)) {
+                    $this->addFlash('error', 'Erreur: L\'utilisateur n\'a pas pu être créer.');
+                    return $this->redirectToRoute('app_admin_new_user');
+                }
+                $this->addFlash('success', 'Utilisateur créé avec succes!');
+                return $this->redirectToRoute('app_admin_users');
             }
-            $securityService->registerCompany($request->request->all());
-            return $this->redirectToRoute('app_admin_users', ['users' => $userRepository->findAll()]);
+            if (!$securityService->registerCompany($request->request->all())) {
+                $this->addFlash('error', 'Erreur: L\'entrprise n\'a pas pu être créer.');
+                return $this->redirectToRoute('app_admin_new_user');
+            }
+            $this->addFlash('success', 'Entreprise créée avec succes!');
+            return $this->redirectToRoute('app_admin_users');
 
         } catch (\Throwable $th) {
-            $logger->error('Error during user registration: ' . $th->getMessage(), ['exception' => $th]);
-            return $this->render('security/register.html.twig', ['error' => $th->getMessage()]);
+            $logger->error('Error during user creation: ' . $th->getMessage(), ['exception' => $th]);
+            $this->addFlash('error', 'Une erreur est survenue.');
+            return $this->redirectToRoute('app_admin_new_user');
         }
     }
 
-    #[Route(path: '/new/job', name: 'app_admin_new_job', methods: ['GET', 'POST'])]
-    #[IsGranted('ROLE_ADMIN')]
-    public function newJob(Request $request, CompanyRepository $companyRepository, EntityManagerInterface $entityManager): Response
-    {
-        if ($request->isMethod('GET')) {
-            return $this->render('admin/newJob.html.twig', [
-                'companies' => $companyRepository->findAll(),
-            ]);
-        }
+    // #[Route(path: '/new/job', name: 'app_admin_new_job', methods: ['GET', 'POST'])]
+    // #[IsGranted('ROLE_ADMIN')]
+    // public function newJob(Request $request, CompanyRepository $companyRepository, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
+    // {
 
-        // $data = $request->request->all();
-        // foreach ($data as $key => $value) {
-        //     if (is_string($value)) {
-        //         $data[$key] = htmlspecialchars(trim($value));
-        //     }
-        // }
-        $company = $companyRepository->find($request->request->get('company_id'));
-        if (!$this->isCsrfTokenValid('newJob' . $company->getId(), $request->request->get('_token'))) {
-            throw $this->createAccessDeniedException('Token CSRF invalide.');
-        }
 
-        $job = new Job();
+    //     // $data = $request->request->all();
+    //     // foreach ($data as $key => $value) {
+    //     //     $data[$key] = htmlspecialchars(trim($value));
+    //     // }
+    //     if ($request->isMethod('GET')) {
+    //         return $this->render('admin/newJob.html.twig', [
+    //             'companies' => $companyRepository->findAll(),
+    //         ]);
+    //     }
+    //     try {
+    //         $company = $entityManager->getRepository(Company::class)->find(htmlspecialchars(trim($request->request->get('company_id'))));
+    //         if (!$this->isCsrfTokenValid('newJob' . $company->getId(), $request->request->get('_token'))) {
+    //             throw $this->createAccessDeniedException('Token CSRF invalide.');
+    //         }
 
-        $form = $this->createForm(JobType::class, $job, ['admin-creation' => $this->isGranted('ROLE_ADMIN')]);
-        $form->handleRequest($request);
+    //         $form = $this->createForm(JobType::class, options: ['admin-creation' => $this->isGranted('ROLE_ADMIN')]);
+    //         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->persist($job);
-            $entityManager->flush();
-            $this->addFlash('success', 'Job crée avec succes!');
-            return $this->redirectToRoute('app_job_index');
-        }
-        $this->addFlash('error', "Le job n'a pas pu être créé.");
-        return $this->redirectToRoute('app_job_index');
-    }
+    //         if ($form->isSubmitted() && $form->isValid()) {
+    //             $entityManager->getRepository(Job::class)->addJob($job);
+    //             $this->addFlash('success', 'Job crée avec succes!');
+    //             return $this->redirectToRoute('app_job_index');
+    //         }
+    //         $this->addFlash('error', "Le job n'a pas pu être créé.");
+    //         return $this->redirectToRoute('app_job_index');
+    //     } catch (\Throwable $th) {
+    //         $logger->error('Error during job creation: ' . $th->getMessage(), ['exception' => $th]);
+    //         $this->addFlash('error', 'Une erreur est survenue.');
+    //         return $this->redirectToRoute('app_admin_new_user');
+    //     }
+    // }
 }
