@@ -1,18 +1,13 @@
-{{ form_start(form) }}
-    {{ form_row(form.email) }}
-    {{ form_row(form.firstname) }}
-    {{ form_row(form.lastname) }}
-    {{ form_row(form.phone) }}
-    {{ form_row(form.address) }}
-    {{ form_row(form.postal_code) }}
-    {{ form_row(form.city) }}
-    {% if form.company is defined %}
-        {{ form_row(form.company.name) }}
-        {{ form_row(form.company.siret) }}
-        {{ form_row(form.company.description) }}
-    {% else %}
-        {{ form_row(form.graduate) }}
-    {% endif %}
+{{ form_start(form, {
+    'attr': {
+        'class': form_class|default('entity-form')
+    }
+}) }}
+    {{ form_widget(form) }}
 
-    <button class="btn">{{ button_label|default('Save') }}</button>
+    <div class="entity-form-actions">
+        <button type="submit" class="entity-form-submit">
+            {{ button_label|default('Enregistrer') }}
+        </button>
+    </div>
 {{ form_end(form) }}

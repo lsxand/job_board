@@ -29,9 +29,6 @@
             {% for selectedType in types|default([]) %}
                 <input type="hidden" name="type[]" value="{{ selectedType }}">
             {% endfor %}
-            {% for selectedRegion in regions|default([]) %}
-                <input type="hidden" name="region[]" value="{{ selectedRegion }}">
-            {% endfor %}
 
             <button type="submit" class="search-submit">Rechercher</button>
         </form>
@@ -69,28 +66,16 @@
                                 name="type[]"
                                 value="{{ contract }}"
                                 {{ contract in types|default([]) ? 'checked' : '' }}
-                                onchange="this.form.requestSubmit()"
                             >
                             <span>{{ contract }}</span>
+                            <span class="filter-count">{{ typeCounts[contract|lower] ?? 0 }}</span>
                         </label>
                     {% endfor %}
                 </fieldset>
 
-                <fieldset class="filter-group">
-                    <legend>Région</legend>
-                    {% for regionName in ['Bretagne', 'Île-de-France', 'Pays de la Loire'] %}
-                        <label class="filter-checkbox">
-                            <input
-                                type="checkbox"
-                                name="region[]"
-                                value="{{ regionName }}"
-                                {{ regionName in regions|default([]) ? 'checked' : '' }}
-                                onchange="this.form.requestSubmit()"
-                            >
-                            <span>{{ regionName }}</span>
-                        </label>
-                    {% endfor %}
-                </fieldset>
+                <button type="submit" class="filter-submit">
+                    Appliquer les filtres
+                </button>
             </form>
         </aside>
 
@@ -146,23 +131,36 @@
                             </strong>
                         {% endif %}
 
-                        <a class="public-card-button"
-                           href="{{ path('app_job_show', {id: job.id}) }}">
-                            Voir l'offre
-                        </a>
+                        <button
+                            type="button"
+                            class="public-card-button job-discover-button"
+                            data-job-modal
+                            data-title="{{ job.title|e('html_attr') }}"
+                            data-company="{{ job.company ? job.company.name|e('html_attr') : 'Entreprise non précisée' }}"
+                            data-company-url="{{ job.company ? path('app_company_show', {id: job.company.id}) : '' }}"
+                            data-description="{{ (job.description ?: 'Aucune description disponible.')|e('html_attr') }}"
+                            data-city="{{ (job.city ?: job.address ?: 'Lieu à préciser')|e('html_attr') }}"
+                            data-type="{{ (job.type ?: 'Non précisé')|e('html_attr') }}"
+                            data-schedule="{{ (job.schedule ?: 'Non précisés')|e('html_attr') }}"
+                            data-salary="{{ job.salary and job.salary > 0 ? job.salary|number_format(0, ',', ' ') ~ ' € / an' : 'Non renseignée' }}"
+                            data-job-url="{{ path('app_job_show', {id: job.id}) }}"
+                        >
+                            Découvrir l’offre →
+                        </button>
 
                         {% if is_granted('ROLE_USER') and not is_granted('ROLE_COMPANY') and not is_granted('ROLE_ADMIN') %}
                             {% if job.company %}
-                                <form action="{{ path('app_job_apply', {id: job.id}) }}" method="post">
+                                <form action="{{ path('app_job_apply', {id: job.id}) }}" method="post"
+                                      data-apply-confirm-form
+                                      data-apply-title="{{ job.title|e('html_attr') }}">
                                     <input type="hidden" name="company" value="{{ job.company.id }}">
-                                    <input type="hidden" name="_token"
-                                           value="{{ csrf_token('apply' ~ job.id) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('apply' ~ job.id) }}">
                                     <button type="submit" class="job-apply-button">Postuler</button>
                                 </form>
                             {% endif %}
                         {% elseif not app.user %}
                             <a class="job-login-link" href="{{ path('secu.login') }}">
-                                Connectez-vous pour postuler
+                                Se connecter pour postuler
                             </a>
                         {% endif %}
                     </div>
@@ -207,14 +205,31 @@
 
         <div class="jobboard-modal-footer">
             <a id="public-job-modal-detail-link" class="job-modal-detail-link" href="#">
-                Voir la fiche complète →
+                Voir l’offre →
             </a>
+            <a id="public-job-modal-company-link" class="job-modal-company-detail-link" href="#">
+                Voir l’entreprise →
+            </a>
+        </div>
+    </dialog>
 
-            {# {% if is_granted('ROLE_USER') and not is_granted('ROLE_COMPANY') and not is_granted('ROLE_ADMIN') %}
-                <a class="public-card-button" href="{{ path('app_job_apply', {id: job.id}) }}">Candidater</a>
-            {% elseif not app.user %}
-                <a class="public-card-button" href="{{ path('secu.login') }}">Se connecter pour candidater</a>
-            {% endif %} #}
+    <dialog id="job-apply-confirm-modal" class="jobboard-modal"
+            aria-labelledby="job-apply-confirm-heading">
+        <div class="job-apply-confirm-header">
+            <button type="button" class="jobboard-modal-close"
+                    data-public-modal-close aria-label="Fermer">×</button>
+            <p class="company-detail-eyebrow">VOTRE CANDIDATURE</p>
+            <h2 id="job-apply-confirm-heading">Confirmer votre candidature</h2>
+        </div>
+        <div class="job-apply-confirm-content">
+            <p>Êtes-vous sûr de vouloir postuler à cette offre&nbsp;?</p>
+            <strong id="job-apply-confirm-job-title"></strong>
+        </div>
+        <div class="job-apply-confirm-footer">
+            <button type="button" class="job-apply-cancel"
+                    data-public-modal-close>Annuler</button>
+            <button type="button" id="job-apply-confirm-submit"
+                    class="job-apply-confirm-submit">Postuler</button>
         </div>
     </dialog>
 {% endblock %}

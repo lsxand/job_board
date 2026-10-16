@@ -50,7 +50,7 @@ final class JobService
     {
         $company = $user->getCompany();
 
-        if ($company === null) {
+        if ($company === null && !in_array('ROLE_ADMIN', $user->getRoles(), true)) {
             throw new AccessDeniedException('Only a company can delete a job.');
         }
 
@@ -75,7 +75,7 @@ final class JobService
     {
         $applications = $job->getApplications();
         foreach ($applications as $application) {
-            if ($application->getId() === $user->getId()) {
+            if ($application->getUser()?->getId() === $user->getId()) {
                 return true;
             }
         }

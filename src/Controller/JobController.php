@@ -51,7 +51,7 @@ final class JobController extends AbstractController
 
             $form = $this->createForm(JobType::class, $job);
             $form->handleRequest($request);
-            
+
             if ($form->isSubmitted() && $form->isValid()) {
                 $jobRepository->addJob($job);
                 $this->addFlash('success', 'Job créer avec succès!');
@@ -109,14 +109,13 @@ final class JobController extends AbstractController
         }
     }
 
-    #[Route('/{id}', name: 'app_job_delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    #[Route('/{id}', name: 'app_job_delete', requirements: ['id' => '\d+'], methods: ['POST', 'DELETE'])]
     #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_COMPANY")'))]
     public function delete(Request $request, Job $job, JobService $jobService, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
     {
         try {
             $tokenUser = $this->getUser()->getUserIdentifier();
             $user = $entityManager->getRepository(User::class)->findOneBy(['email' => $tokenUser]);
-
             if (!$this->isCsrfTokenValid('delete' . $job->getId(), $request->getPayload()->getString('_token'))) {
                 throw $this->createAccessDeniedException('Token CSRF invalide.');
             }
@@ -127,7 +126,7 @@ final class JobController extends AbstractController
         } catch (\Throwable $th) {
             $logger->error('Error during delete job: ' . $th->getMessage(), ['exception' => $th]);
             $this->addFlash('error', 'Une erreur est survenue.');
-            return $this->redirectToRoute('app_job_index');
+            return $this->render('job/show.html.twig', ['job' => $job]);
         }
     }
 
