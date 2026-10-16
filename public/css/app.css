@@ -2163,3 +2163,1111 @@ a.dashboard-shortcut:hover {
         padding-bottom: 10px;
     }
 }
+
+/* =========================================================
+   MENU INVITÉ — ACTIONS CONNEXION ET INSCRIPTION
+   ========================================================= */
+
+.burger-panel .burger-panel-login,
+.burger-panel .burger-panel-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: 4px;
+    padding: 12px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: #ffffff;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.burger-panel .burger-panel-login {
+    background: var(--navy, #0d2948);
+    border-color: var(--navy, #0d2948);
+}
+
+.burger-panel .burger-panel-login:hover {
+    background: var(--navy-dark, #081f38);
+    border-color: var(--navy-dark, #081f38);
+    color: #ffffff;
+}
+
+.burger-panel .burger-panel-primary {
+    background: var(--brown, #744126);
+    border-color: var(--brown, #744126);
+}
+
+.burger-panel .burger-panel-primary:hover {
+    background: var(--brown-dark, #5d331f);
+    border-color: var(--brown-dark, #5d331f);
+    color: #ffffff;
+}
+
+.burger-panel .burger-panel-login:active,
+.burger-panel .burger-panel-primary:active {
+    transform: translateY(1px);
+}
+
+/* JOBBOARD — filtres compacts et lisibles */
+.jobs-filters {
+    align-self: start;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    box-shadow: 0 4px 16px rgb(8 31 56 / 4%);
+}
+
+.jobs-filters-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.jobs-filters-heading h3 {
+    margin: 0;
+    color: var(--navy);
+    font-size: 1.15rem;
+}
+
+.jobs-filter-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.jobs-filter-form .filter-group {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.jobs-filter-form .filter-group legend {
+    margin-bottom: 10px;
+    color: var(--navy);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.jobs-filter-form .filter-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    padding: 7px 0;
+    color: var(--text);
+    font-size: 0.88rem;
+    cursor: pointer;
+}
+
+.jobs-filter-form .filter-checkbox input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--navy);
+    cursor: pointer;
+}
+
+.jobs-filter-form .filter-submit {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid var(--navy);
+    border-radius: 8px;
+    background: var(--navy);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.jobs-filter-form .filter-submit:hover {
+    background: var(--navy-dark);
+}
+
+.jobs-filter-form .filter-submit:focus-visible,
+.jobs-filter-form .filter-checkbox input:focus-visible {
+    outline: 3px solid var(--brown);
+    outline-offset: 3px;
+}
+
+/* Lien de connexion pour candidater */
+.job-login-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px;
+    border: 1px solid var(--brown);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--brown);
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+}
+
+.job-login-link:hover {
+    background: var(--brown);
+    color: #fff;
+}
+
+@media (max-width: 600px) {
+    .jobs-filters {
+        padding: 16px;
+        border-radius: 18px;
+    }
+}
+
+/* =========================================================
+   JOBBOARD — FINITION DU PANNEAU DE FILTRES
+   ========================================================= */
+
+.jobs-layout {
+    grid-template-columns: minmax(220px, 250px) minmax(0, 1fr);
+    gap: 20px;
+}
+
+.jobs-filters {
+    position: sticky;
+    top: 20px;
+    padding: 20px;
+    border: 1px solid #e3dfd8;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgb(8 31 56 / 4%);
+}
+
+.jobs-filters-heading {
+    align-items: center;
+    flex-wrap: nowrap;
+    margin-bottom: 18px;
+}
+
+.jobs-filters-heading h3 {
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+}
+
+.filters-reset {
+    color: var(--brown);
+    font-size: 0.75rem;
+    text-decoration: none;
+}
+
+.filters-reset:hover {
+    color: var(--brown-dark);
+    text-decoration: underline;
+}
+
+.jobs-filter-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.jobs-filter-form .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.jobs-filter-form .filter-group legend {
+    width: 100%;
+    margin-bottom: 9px;
+    color: var(--navy);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.jobs-filter-form .filter-checkbox {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    min-height: 32px;
+    margin: 0;
+    padding: 4px 0;
+    color: #24384c;
+    font-size: 0.82rem;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.jobs-filter-form .filter-checkbox input[type="checkbox"] {
+    flex: 0 0 15px;
+    width: 15px;
+    height: 15px;
+    min-height: 15px;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--navy);
+    cursor: pointer;
+}
+
+.jobs-filter-form .filter-checkbox span {
+    flex: 1;
+}
+
+.jobs-filter-form .filter-count {
+    margin-left: auto;
+    color: #8a8a8a;
+    font-size: 0.75rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+}
+
+.jobs-filter-form .filter-submit {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid var(--navy);
+    border-radius: 8px;
+    background: var(--navy);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.jobs-filter-form .filter-submit:hover {
+    background: var(--navy-dark);
+}
+
+.jobs-filter-form .filter-submit:focus-visible,
+.jobs-filter-form .filter-checkbox input:focus-visible {
+    outline: 3px solid rgb(116 65 38 / 25%);
+    outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+    .jobs-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    .jobs-filters {
+        position: static;
+        padding: 18px;
+        border-radius: 18px;
+    }
+}
+
+/* ==========================================
+   JOBBOARD — FILTRES CONTRAT : FINITION UI
+   ========================================== */
+
+.jobs-filters {
+    box-sizing: border-box;
+    padding: 22px 20px;
+    background: #fffdfa;
+    border: 1px solid #e8dfd5;
+    border-radius: 20px;
+    box-shadow: 0 5px 18px rgba(31, 40, 52, 0.04);
+}
+
+.jobs-filters-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #eee7df;
+}
+
+.jobs-filters-heading h3 {
+    margin: 0;
+    color: #102d4b;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.jobs-filters .filters-reset {
+    color: #95502f;
+    font-size: 0.85rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.jobs-filters .filters-reset:hover {
+    color: #71391f;
+    text-decoration: underline;
+}
+
+.jobs-filter-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.jobs-filter-form .filter-group {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.jobs-filter-form .filter-group legend {
+    display: block;
+    width: 100%;
+    margin: 0 0 14px;
+    padding: 0;
+    color: #102d4b;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.jobs-filter-form .filter-checkbox {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    min-height: 39px;
+    margin: 0;
+    padding: 6px 2px;
+    color: #17324f;
+    cursor: pointer;
+    font-size: 0.92rem;
+    line-height: 1.35;
+}
+
+.jobs-filter-form .filter-checkbox + .filter-checkbox {
+    margin-top: 5px;
+}
+
+.jobs-filter-form .filter-checkbox input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    box-sizing: border-box;
+    display: inline-grid;
+    place-content: center;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    margin: 0;
+    padding: 0;
+    border: 1.5px solid #b9c1ca;
+    border-radius: 5px;
+    background: #fff;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.jobs-filter-form .filter-checkbox input[type="checkbox"]:checked {
+    border-color: #98502f;
+    background: #98502f;
+}
+
+.jobs-filter-form .filter-checkbox input[type="checkbox"]:checked::after {
+    content: "";
+    width: 8px;
+    height: 5px;
+    margin-top: -2px;
+    border-bottom: 2px solid #fff;
+    border-left: 2px solid #fff;
+    transform: rotate(-45deg);
+}
+
+.jobs-filter-form .filter-checkbox input[type="checkbox"]:focus-visible {
+    outline: 3px solid rgba(152, 80, 47, 0.22);
+    outline-offset: 3px;
+}
+
+.jobs-filter-form .filter-checkbox > span:not(.filter-count) {
+    min-width: 0;
+}
+
+.jobs-filter-form .filter-count {
+    margin-left: auto;
+    color: #68788a;
+    font-size: 0.85rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.jobs-filter-form .filter-submit {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 46px;
+    margin-top: 2px;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 10px;
+    background: #102d4b;
+    color: #fff;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.jobs-filter-form .filter-submit:hover {
+    background: #193e61;
+}
+
+.jobs-filter-form .filter-submit:active {
+    transform: translateY(1px);
+}
+
+@media (max-width: 760px) {
+    .jobs-filters {
+        padding: 18px 16px;
+        border-radius: 16px;
+    }
+
+    .jobs-filters-heading {
+        margin-bottom: 18px;
+        padding-bottom: 14px;
+    }
+
+    .jobs-filter-form .filter-checkbox {
+        min-height: 36px;
+    }
+}
+
+
+/* Correctif final : alignement du panneau de filtres */
+.jobs-filters .jobs-filter-form fieldset.filter-group {
+    display: block;
+    min-width: 0;
+    padding: 0 !important;
+    border: 0 !important;
+}
+
+.jobs-filters .jobs-filter-form fieldset.filter-group legend {
+    float: none;
+    width: 100%;
+    margin: 0 0 14px;
+    padding: 0;
+    border: 0;
+}
+
+.jobs-filters .jobs-filter-form label.filter-checkbox {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px;
+    min-height: 36px;
+    padding: 5px 0;
+}
+
+.jobs-filters .jobs-filter-form label.filter-checkbox input[type="checkbox"] {
+    display: inline-grid !important;
+    flex: 0 0 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    min-height: 18px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.jobs-filters .jobs-filter-form label.filter-checkbox > span:not(.filter-count) {
+    flex: 0 1 auto;
+}
+
+.jobs-filters .jobs-filter-form label.filter-checkbox .filter-count {
+    flex: 0 0 auto;
+    margin-left: auto !important;
+}
+
+
+/* ==========================================
+   JOBBOARD — FILTRES : STYLE FINAL CANVA
+   ========================================== */
+
+.jobs-filters {
+    box-sizing: border-box;
+    padding: 20px 18px !important;
+    background: #fffdfa !important;
+    border: 1px solid #e8e0d7 !important;
+    border-radius: 20px !important;
+    box-shadow: 0 4px 16px rgba(16, 45, 75, 0.04) !important;
+}
+
+.jobs-filters .jobs-filters-heading {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    margin: 0 0 20px !important;
+    padding: 0 0 16px !important;
+    border-bottom: 1px solid #eee8e1 !important;
+}
+
+.jobs-filters .jobs-filters-heading h3 {
+    margin: 0 !important;
+    color: #102d4b !important;
+    font-size: 1.15rem !important;
+    font-weight: 700 !important;
+}
+
+.jobs-filters .filters-reset {
+    color: #95502f !important;
+    font-size: 0.82rem !important;
+    text-decoration: none !important;
+}
+
+.jobs-filters .jobs-filter-form {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+}
+
+.jobs-filters .jobs-filter-form fieldset.filter-group {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+}
+
+.jobs-filters .jobs-filter-form fieldset.filter-group legend {
+    display: block !important;
+    float: none !important;
+    width: 100% !important;
+    margin: 0 0 12px !important;
+    padding: 0 !important;
+    color: #102d4b !important;
+    border: 0 !important;
+    font-size: 0.95rem !important;
+    font-weight: 700 !important;
+}
+
+.jobs-filters .jobs-filter-form label.filter-checkbox {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    width: 100% !important;
+    min-height: 32px !important;
+    margin: 0 !important;
+    padding: 5px 0 !important;
+    color: #17324f !important;
+    font-size: 0.88rem !important;
+    font-weight: 400 !important;
+    line-height: 1.4 !important;
+    cursor: pointer !important;
+}
+
+.jobs-filters .jobs-filter-form label.filter-checkbox + label.filter-checkbox {
+    margin-top: 4px !important;
+}
+
+/* Cases à cocher compactes */
+.jobs-filters .jobs-filter-form label.filter-checkbox input[type="checkbox"] {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 15px !important;
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px !important;
+    min-height: 15px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 1.3px solid #aeb8c3 !important;
+    border-radius: 3px !important;
+    background: #fff !important;
+    cursor: pointer !important;
+}
+
+.jobs-filters .jobs-filter-form label.filter-checkbox input[type="checkbox"]:checked {
+    border-color: #95502f !important;
+    background: #95502f !important;
+}
+
+.jobs-filters .jobs-filter-form label.filter-checkbox input[type="checkbox"]:checked::after {
+    content: "" !important;
+    display: block !important;
+    width: 7px !important;
+    height: 4px !important;
+    margin-top: -2px !important;
+    border-bottom: 2px solid #fff !important;
+    border-left: 2px solid #fff !important;
+    transform: rotate(-45deg) !important;
+}
+
+/* Libellé à gauche, compteur gris séparé à droite */
+.jobs-filters .jobs-filter-form label.filter-checkbox > span:not(.filter-count) {
+    display: inline-block !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #17324f !important;
+}
+
+.jobs-filters .jobs-filter-form label.filter-checkbox .filter-count {
+    display: inline-block !important;
+    flex: 0 0 auto !important;
+    margin-left: auto !important;
+    padding: 0 !important;
+    color: #8994a1 !important;
+    font-size: 0.78rem !important;
+    font-weight: 400 !important;
+    font-variant-numeric: tabular-nums !important;
+    text-align: right !important;
+}
+
+/* Bouton conservé : même formulaire et même fonctionnalité */
+.jobs-filters .jobs-filter-form .filter-submit {
+    display: block !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    margin: 2px 0 0 !important;
+    padding: 12px 14px !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    background: #102d4b !important;
+    color: #fff !important;
+    font-size: 0.9rem !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+}
+
+.jobs-filters .jobs-filter-form .filter-submit:hover {
+    background: #193e61 !important;
+}
+
+
+
+/* ========================================
+   PAGE A PROPOS
+======================================== */
+
+.about-page {
+    padding: 56px 0 72px;
+}
+
+.about-intro {
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.about-intro h1 {
+    max-width: 760px;
+    margin: 12px 0 22px;
+    color: var(--navy, #0d2948);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    line-height: 1.15;
+}
+
+.about-description {
+    max-width: 780px;
+    margin: 0 0 16px;
+    color: var(--muted, #626f7e);
+    font-size: 1.02rem;
+    line-height: 1.8;
+}
+
+.about-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.about-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 12px 20px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: #ffffff;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.about-button:hover {
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.about-button-primary {
+    background: var(--brown, #744126);
+    border-color: var(--brown, #744126);
+}
+
+.about-button-primary:hover {
+    background: var(--brown-dark, #5d331f);
+}
+
+.about-button-secondary {
+    background: var(--navy, #0d2948);
+    border-color: var(--navy, #0d2948);
+}
+
+.about-button-secondary:hover {
+    background: var(--navy-dark, #081f38);
+}
+
+.about-process {
+    margin-top: 76px;
+}
+
+.about-section-heading {
+    margin-bottom: 26px;
+    text-align: center;
+}
+
+.about-section-heading h2,
+.about-cta h2 {
+    margin: 8px 0 12px;
+    color: var(--navy, #0d2948);
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+}
+
+.about-section-heading > p:last-child,
+.about-cta p {
+    color: var(--muted, #626f7e);
+    line-height: 1.7;
+}
+
+.about-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.about-step {
+    padding: 26px 24px;
+    border: 1px solid var(--border, #e3dfd8);
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgb(13 41 72 / 5%);
+}
+
+.about-step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 18px;
+    border-radius: 12px;
+    background: #f3e8df;
+    color: var(--brown, #744126);
+    font-weight: 800;
+}
+
+.about-step:nth-child(2) .about-step-number {
+    background: #e8eef5;
+    color: var(--navy, #0d2948);
+}
+
+.about-step h3 {
+    margin: 0 0 10px;
+    color: var(--navy, #0d2948);
+    font-size: 1.2rem;
+}
+
+.about-step p {
+    margin: 0;
+    color: var(--muted, #626f7e);
+    line-height: 1.7;
+}
+
+.about-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-top: 48px;
+    padding: 28px 32px;
+    border: 1px solid var(--border, #e3dfd8);
+    border-radius: 14px;
+    background: #ffffff;
+}
+
+.about-cta h2 {
+    font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+}
+
+.about-cta p {
+    margin: 0;
+}
+
+@media (max-width: 700px) {
+    .about-page {
+        padding: 36px 0 48px;
+    }
+
+    .about-process {
+        margin-top: 48px;
+    }
+
+    .about-steps {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .about-cta {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 24px 20px;
+    }
+
+    .about-button {
+        width: 100%;
+    }
+}
+
+/* =========================================================
+   MODALE PUBLIQUE ENTREPRISE — JOBBOARD
+   ========================================================= */
+
+#public-company-modal.jobboard-modal {
+    position: fixed;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: min(620px, calc(100% - 32px));
+    max-width: 620px;
+    max-height: min(82vh, 720px);
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--background);
+    color: var(--text);
+    box-shadow: 0 24px 80px rgb(8 31 56 / 25%);
+}
+
+#public-company-modal.jobboard-modal::backdrop {
+    background: rgb(8 31 56 / 65%);
+    backdrop-filter: blur(3px);
+}
+
+#public-company-modal .jobboard-modal-header {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    padding: 24px 24px 18px 58px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+#public-company-modal .company-detail-eyebrow {
+    color: var(--brown);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+}
+
+#public-company-modal #public-company-modal-title {
+    margin: 7px 0 0;
+    color: var(--navy);
+    font-size: clamp(1.25rem, 3vw, 1.65rem);
+    line-height: 1.3;
+}
+
+#public-company-modal .jobboard-modal-close {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--background);
+    color: var(--navy);
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+#public-company-modal .jobboard-modal-close:hover {
+    background: var(--navy);
+    color: #fff;
+}
+
+#public-company-modal .jobboard-modal-content {
+    padding: 22px 24px;
+}
+
+#public-company-modal .public-modal-description {
+    margin: 0 0 18px;
+    color: #626f7e;
+    font-size: 0.95rem;
+    line-height: 1.7;
+}
+
+#public-company-modal .public-modal-facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+#public-company-modal .public-modal-facts > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+}
+
+#public-company-modal .public-modal-facts span {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+#public-company-modal .public-modal-facts strong {
+    overflow-wrap: anywhere;
+    color: var(--navy);
+    font-size: 0.92rem;
+}
+
+#public-company-modal .public-modal-jobs h3 {
+    margin: 0 0 12px;
+    color: var(--navy);
+    font-size: 1.05rem;
+}
+
+#public-company-modal #public-company-modal-jobs-list {
+    display: grid;
+    gap: 9px;
+}
+
+#public-company-modal #public-company-modal-jobs-list p {
+    margin: 0;
+    padding: 13px 15px;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--brown);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--navy);
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#public-company-modal .jobboard-modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 18px 24px 24px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+}
+
+#public-company-modal .public-card-button {
+    display: inline-flex;
+    flex: 1 1 190px;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 11px 16px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: #fff;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+#public-company-modal #public-company-modal-detail-link {
+    background: var(--brown);
+}
+
+#public-company-modal #public-company-modal-detail-link:hover {
+    background: var(--brown-dark);
+}
+
+#public-company-modal #public-company-modal-jobs-link {
+    background: var(--navy);
+}
+
+#public-company-modal #public-company-modal-jobs-link:hover {
+    background: var(--navy-dark);
+}
+
+#public-company-modal .public-card-button:hover {
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+#public-company-modal .public-card-button:focus-visible,
+#public-company-modal .jobboard-modal-close:focus-visible {
+    outline: 3px solid #cbb8a9;
+    outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    #public-company-modal.jobboard-modal {
+        width: calc(100% - 20px);
+        max-height: 88vh;
+        border-radius: 14px;
+    }
+
+    #public-company-modal .jobboard-modal-header {
+        padding: 20px 16px 16px 54px;
+    }
+
+    #public-company-modal .jobboard-modal-close {
+        top: 16px;
+        left: 14px;
+    }
+
+    #public-company-modal .jobboard-modal-content {
+        padding: 18px 16px;
+    }
+
+    #public-company-modal .public-modal-facts {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    #public-company-modal .jobboard-modal-footer {
+        flex-direction: column;
+        padding: 16px;
+    }
+
+    #public-company-modal .public-card-button {
+        width: 100%;
+        flex-basis: auto;
+    }
+}

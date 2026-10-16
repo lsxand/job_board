@@ -29,9 +29,6 @@
             {% for selectedType in types|default([]) %}
                 <input type="hidden" name="type[]" value="{{ selectedType }}">
             {% endfor %}
-            {% for selectedRegion in regions|default([]) %}
-                <input type="hidden" name="region[]" value="{{ selectedRegion }}">
-            {% endfor %}
 
             <button type="submit" class="search-submit">Rechercher</button>
         </form>
@@ -69,28 +66,16 @@
                                 name="type[]"
                                 value="{{ contract }}"
                                 {{ contract in types|default([]) ? 'checked' : '' }}
-                                onchange="this.form.requestSubmit()"
                             >
                             <span>{{ contract }}</span>
+                            <span class="filter-count">{{ typeCounts[contract|lower] ?? 0 }}</span>
                         </label>
                     {% endfor %}
                 </fieldset>
 
-                <fieldset class="filter-group">
-                    <legend>Région</legend>
-                    {% for regionName in ['Bretagne', 'Île-de-France', 'Pays de la Loire'] %}
-                        <label class="filter-checkbox">
-                            <input
-                                type="checkbox"
-                                name="region[]"
-                                value="{{ regionName }}"
-                                {{ regionName in regions|default([]) ? 'checked' : '' }}
-                                onchange="this.form.requestSubmit()"
-                            >
-                            <span>{{ regionName }}</span>
-                        </label>
-                    {% endfor %}
-                </fieldset>
+                <button type="submit" class="filter-submit">
+                    Appliquer les filtres
+                </button>
             </form>
         </aside>
 

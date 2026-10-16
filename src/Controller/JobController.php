@@ -26,21 +26,51 @@ final class JobController extends AbstractController
     #[Route(name: 'app_job_index', methods: ['GET'])]
     public function index(Request $request, JobRepository $jobRepository): Response
     {
-        $keyword = htmlspecialchars(trim((string) $request->query->get('keyword') ?? ''));
-        $city = htmlspecialchars(trim((string) $request->query->get('city') ?? ''));
-        $type = htmlspecialchars(trim((string) $request->query->get('type') ?? ''));
-        $schedule = htmlspecialchars(trim((string) $request->query->get('schedule') ?? ''));
+        $keyword = trim((string) $request->query->get('keyword', ''));
+        $city = trim((string) $request->query->get('city', ''));
 
-        $availableRegions = [
-            'Bretagne' => [[22000, 22999], [29000, 29999], [35000, 35999], [56000, 56999]],
-            'Île-de-France' => [[75000, 75999], [77000, 77999], [78000, 78999], [91000, 91999], [92000, 92999], [93000, 93999], [94000, 94999], [95000, 95999]],
-            'Pays de la Loire' => [[44000, 44999], [49000, 49999], [53000, 53999], [72000, 72999], [85000, 85999]],
+        $availableTypes = [
+            'CDI', 'CDD', 'Alternance', 'Stage', 'Intérim', 'Freelance',
         ];
 
-        $regions = array_values(array_intersect(
-            array_keys($availableRegions),
-            (array) $request->query->all('region')
+        $types = array_values(array_intersect(
+            $availableTypes,
+            (array) $request->query->all('type')
         ));
+
+        // Compteurs réels par type, indépendants des cases cochées.
+        $countQueryBuilder = $jobRepository->createQueryBuilder('countJob')
+            ->select('LOWER(countJob.type) AS contractType, COUNT(countJob.id) AS total')
+            ->leftJoin('countJob.id_company', 'countCompany');
+
+        if ($keyword !== '') {
+            $countQueryBuilder
+                ->andWhere(
+                    'LOWER(countJob.title) LIKE :countKeyword
+                    OR LOWER(countJob.description) LIKE :countKeyword
+                    OR LOWER(countCompany.name) LIKE :countKeyword'
+                )
+                ->setParameter('countKeyword', '%' . mb_strtolower($keyword) . '%');
+        }
+
+        if ($city !== '') {
+            $cityCondition = 'LOWER(countJob.city) LIKE :countCity OR LOWER(countJob.address) LIKE :countCity';
+            $countQueryBuilder->setParameter('countCity', '%' . mb_strtolower($city) . '%');
+
+            if (ctype_digit($city)) {
+                $cityCondition .= ' OR countJob.postal_code = :countPostalCode';
+                $countQueryBuilder->setParameter('countPostalCode', (int) $city);
+            }
+
+            $countQueryBuilder->andWhere($cityCondition);
+        }
+
+        $countQueryBuilder->groupBy('countJob.type');
+
+        $typeCounts = [];
+        foreach ($countQueryBuilder->getQuery()->getArrayResult() as $countRow) {
+            $typeCounts[mb_strtolower($countRow['contractType'])] = (int) $countRow['total'];
+        }
 
         $queryBuilder = $jobRepository->createQueryBuilder('job')
             ->leftJoin('job.id_company', 'company')
@@ -49,7 +79,11 @@ final class JobController extends AbstractController
 
         if ($keyword !== '') {
             $queryBuilder
-                ->andWhere('LOWER(job.title) LIKE :keyword OR LOWER(job.description) LIKE :keyword OR LOWER(company.name) LIKE :keyword')
+                ->andWhere(
+                    'LOWER(job.title) LIKE :keyword
+                    OR LOWER(job.description) LIKE :keyword
+                    OR LOWER(company.name) LIKE :keyword'
+                )
                 ->setParameter('keyword', '%' . mb_strtolower($keyword) . '%');
         }
 
@@ -65,48 +99,21 @@ final class JobController extends AbstractController
             $queryBuilder->andWhere($cityCondition);
         }
 
-        if ($type !== '') {
+        if ($types !== []) {
             $queryBuilder
-                ->andWhere('LOWER(job.type) LIKE :type')
-                ->setParameter('type', '%' . mb_strtolower($type) . '%');
-        }
-
-        if ($schedule !== '') {
-            $queryBuilder
-                ->andWhere('LOWER(job.schedule) LIKE :schedule')
-                ->setParameter('schedule', '%' . mb_strtolower($schedule) . '%');
-        }
-
-        if ($regions !== []) {
-            $regionConditions = [];
-
-            foreach ($regions as $index => $region) {
-                $ranges = $availableRegions[$region];
-                $rangeConditions = [];
-
-                foreach ($ranges as $rangeIndex => [$minimum, $maximum]) {
-                    $minParameter = "regionMin{$index}_{$rangeIndex}";
-                    $maxParameter = "regionMax{$index}_{$rangeIndex}";
-
-                    $rangeConditions[] = "(job.postal_code >= :{$minParameter} AND job.postal_code <= :{$maxParameter})";
-                    $queryBuilder
-                        ->setParameter($minParameter, $minimum)
-                        ->setParameter($maxParameter, $maximum);
-                }
-
-                $regionConditions[] = '(' . implode(' OR ', $rangeConditions) . ')';
-            }
-
-            $queryBuilder->andWhere('(' . implode(' OR ', $regionConditions) . ')');
+                ->andWhere('LOWER(job.type) IN (:types)')
+                ->setParameter(
+                    'types',
+                    array_map('mb_strtolower', $types)
+                );
         }
 
         return $this->render('job/index.html.twig', [
             'jobs' => $queryBuilder->getQuery()->getResult(),
             'keyword' => $keyword,
             'city' => $city,
-            'type' => $type,
-            'schedule' => $schedule,
-            'regions' => $regions,
+            'types' => $types,
+            'typeCounts' => $typeCounts,
         ]);
     }
 

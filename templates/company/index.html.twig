@@ -44,13 +44,27 @@
                     {{ company.description ?: 'Découvrez les offres et les opportunités de cette entreprise.' }}
                 </p>
 
-                <a
+                <button
+                    type="button"
                     class="company-card-link"
-                    href="{{ path('app_company_show', {id: company.id}) }}"
+                    data-company-modal
+                    data-name="{{ company.name|e('html_attr') }}"
+                    data-description="{{ (company.description ?: 'Aucune description disponible.')|e('html_attr') }}"
+                    data-siret="{{ (company.siret ?: 'Non renseigné')|e('html_attr') }}"
+                    data-jobs="{{ company.jobs|length }}"
+                    data-detail-url="{{ path('app_company_show', {id: company.id}) }}"
+                    data-jobs-url="{{ path('app_company_jobs', {id: company.id}) }}"
                 >
                     Découvrir l'entreprise →
-                </a>
-                {% include "company/_delete_form.html.twig" %}
+                </button>
+
+                <div data-company-jobs-source hidden>
+                    {% for job in company.jobs %}
+                        <p>{{ job.title }}</p>
+                    {% else %}
+                        <p>Aucune offre associée pour le moment.</p>
+                    {% endfor %}
+                </div>
             </article>
         {% else %}
             <div class="empty-state">
@@ -83,6 +97,11 @@
                 <strong id="public-company-modal-jobs"></strong>
             </div>
         </div>
+
+        <div class="public-modal-jobs">
+            <h3>Offres de cette entreprise</h3>
+            <div id="public-company-modal-jobs-list"></div>
+        </div>
     </div>
 
     <div class="jobboard-modal-footer">
@@ -90,6 +109,11 @@
            class="public-card-button"
            href="#">
             Voir la fiche →
+        </a>
+        <a id="public-company-modal-jobs-link"
+           class="public-card-button"
+           href="#">
+            Voir toutes les offres →
         </a>
     </div>
 </dialog>
