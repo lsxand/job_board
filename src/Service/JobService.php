@@ -111,11 +111,14 @@ final class JobService
     }
     public function search(InputBag $query): array
     {
+        // dd($query);
         $filters = [
             'keyword' => trim((string) $query->get('keyword')),
             'city' => trim((string) $query->get('city')),
-            'type' => trim((string) $query->get('type')),
-            'schedule' => trim((string) $query->get('schedule')),
+            'type' => array_values(array_filter(
+                $query->all('type'),
+                'is_string'
+            )),
             'regions' => array_values(array_intersect(
                 array_keys(self::REGIONS),
                 $query->all('region')

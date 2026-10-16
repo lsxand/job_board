@@ -62,11 +62,15 @@ class JobRepository extends ServiceEntityRepository
             $qb->andWhere($condition);
         }
 
-        foreach (['type', 'schedule'] as $field) {
-            if ($filters[$field] !== '') {
-                $qb->andWhere("LOWER(job.$field) LIKE :$field")
-                    ->setParameter($field, '%' . mb_strtolower($filters[$field]) . '%');
-            }
+        if ($filters['type'] !== []) {
+            $qb->andWhere('LOWER(job.type) IN (:types)')
+                ->setParameter(
+                    'types',
+                    array_map(
+                        static fn(string $type): string => mb_strtolower($type),
+                        $filters['type']
+                    )
+                );
         }
 
         if ($postalRanges !== []) {
