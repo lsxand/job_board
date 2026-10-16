@@ -2,8 +2,12 @@
 
 namespace App\Controller;
 
+use App\Entity\Job;
+use App\Form\JobType;
+use App\Repository\CompanyRepository;
 use App\Repository\UserRepository;
 use App\Service\SecurityService;
+use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -35,9 +39,11 @@ final class AdminController extends AbstractController
             throw $this->createAccessDeniedException('Token CSRF invalide.');
         }
         try {
-            foreach ($request->request->all() as $key => $value) {
-                $value = htmlspecialchars(trim($value));
+            $data = $request->request->all();
+            foreach ($data as $key => $value) {
+                $data[$key] = htmlspecialchars(trim($value));
             }
+
             if (empty($request->request->get('name')) && empty($request->request->get('siret'))) {
 
                 $securityService->registerUser($request->request->all());
@@ -50,5 +56,41 @@ final class AdminController extends AbstractController
             $logger->error('Error during user registration: ' . $th->getMessage(), ['exception' => $th]);
             return $this->render('security/register.html.twig', ['error' => $th->getMessage()]);
         }
+    }
+
+    #[Route(path: '/new/job', name: 'app_admin_new_job', methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function newJob(Request $request, CompanyRepository $companyRepository, EntityManagerInterface $entityManager): Response
+    {
+        if ($request->isMethod('GET')) {
+            return $this->render('admin/newJob.html.twig', [
+                'companies' => $companyRepository->findAll(),
+            ]);
+        }
+
+        // $data = $request->request->all();
+        // foreach ($data as $key => $value) {
+        //     if (is_string($value)) {
+        //         $data[$key] = htmlspecialchars(trim($value));
+        //     }
+        // }
+        $company = $companyRepository->find($request->request->get('company_id'));
+        if (!$this->isCsrfTokenValid('newJob' . $company->getId(), $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Token CSRF invalide.');
+        }
+
+        $job = new Job();
+
+        $form = $this->createForm(JobType::class, $job, ['admin-creation' => $this->isGranted('ROLE_ADMIN')]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->persist($job);
+            $entityManager->flush();
+            $this->addFlash('success', 'Job crée avec succes!');
+            return $this->redirectToRoute('app_job_index');
+        }
+        $this->addFlash('error', "Le job n'a pas pu être créé.");
+        return $this->redirectToRoute('app_job_index');
     }
 }

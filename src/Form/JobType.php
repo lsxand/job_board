@@ -3,6 +3,7 @@
 namespace App\Form;
 
 use App\Entity\Job;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -11,6 +12,8 @@ class JobType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $data = $builder->getData();
+
         $builder
             ->add('title')
             ->add('description')
@@ -21,6 +24,12 @@ class JobType extends AbstractType
             ->add('postal_code')
             ->add('city')
         ;
+        if ($options['admin-creation']) {
+            $builder->add('company', EntityType::class, [
+                'class' => CompanyType::class,
+                'choice_label' => 'name'
+            ]);
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void
