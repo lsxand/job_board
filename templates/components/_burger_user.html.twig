@@ -28,7 +28,7 @@
             <a href="{{ path('app_user_applications') }}">Gérer les candidatures</a>
 
         {% elseif is_granted('ROLE_COMPANY') %}
-            <a href="{{ path('app_job_index') }}">Mes offres</a>
+            <a href="{{ path('app_job_owned_by_a_comapny') }}">Mes offres</a>
             <a href="{{ path('app_user_applications') }}">Mes candidats</a>
             <a href="{{ path('app_company_index') }}">Entreprises</a>
             <span class="burger-menu-disabled">Mes documents</span>

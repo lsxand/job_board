@@ -61,7 +61,7 @@ final class JobService
         if ($job->getCompany()->getId() !== $company->getId()) {
             throw new Exception('You only can delete your own company\'s jobs', 1);
         }
-        
+
         foreach ($company->getJobs() as $currentJob) {
             if ($currentJob->getId() === $job->getId()) {
                 $this->jobRepository->removeJob($job);
@@ -137,5 +137,14 @@ final class JobService
     public function getAvailableRegions(): array
     {
         return array_keys(self::REGIONS);
+    }
+
+    public function getCompanyJobs(User $user): array
+    {
+        $company = $user->getCompany();
+        if ($company === null) {
+            throw new AccessDeniedException('You must to be a company.');
+        }
+        return $company?->getJobs()?->getValues();
     }
 }

@@ -2,11 +2,7 @@
 
 namespace App\Controller;
 
-use App\Entity\Application;
-use App\Entity\Company;
-use App\Service\ApplicationService;
 use App\Service\JobService;
-use DateTimeImmutable;
 use Exception;
 use App\Entity\Job;
 use App\Entity\User;
@@ -162,6 +158,20 @@ final class JobController extends AbstractController
             return $this->render('job/show.html.twig', [
                 'job' => $job
             ]);
+        }
+    }
+
+    #[Route(path: '/myJobs', name: 'app_job_owned_by_a_comapny', methods: ['GET'])]
+    public function getComapnyJob(Request $request, JobService $jobService, LoggerInterface $logger): Response
+    {
+        $user = $this->getUser();
+        try {
+            $jobs = $jobService->getCompanyJobs($user);
+            return $this->render('job/index.html.twig', ['jobs' => $jobs]);
+        } catch (\Throwable $th) {
+            $logger->error('Error during delete job: ' . $th->getMessage(), ['exception' => $th]);
+            $this->addFlash('error', 'Une erreur est survenue.');
+            return $this->redirectToRoute('app_job_index');
         }
     }
 }
