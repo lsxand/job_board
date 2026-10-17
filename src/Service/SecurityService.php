@@ -69,7 +69,7 @@ final class SecurityService
 
                 $company = new Company();
                 $company->setName($formData['name']);
-                $company->setDescription($formData['description']);
+                $company->setDescription($formData['description'] ?? null);
                 $company->setSiret($formData['siret']);
 
                 $this->companyRepository->registerCompany($company);
@@ -86,7 +86,7 @@ final class SecurityService
                 $user->setCity($formData['city']);
                 $user->setGraduate($formData['graduate'] ?? null);
                 $user->setRoles(["ROLE_COMPANY"]);
-                $user->setIdCompany($registered_company);
+                $user->setCompany($registered_company);
 
                 $this->userRepository->registerUser($user);
             });

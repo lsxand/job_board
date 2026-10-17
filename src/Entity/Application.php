@@ -17,12 +17,15 @@ class Application
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'applications')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Job $id_job = null;
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    private ?Job $job = null;
 
     #[ORM\ManyToOne(inversedBy: 'applications')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?User $id_applicant = null;
+    private ?User $user = null;
+
+    #[ORM\ManyToOne(inversedBy: 'applications')]
+    private ?Company $company = null;
 
     public function getId(): ?int
     {
@@ -41,26 +44,38 @@ class Application
         return $this;
     }
 
-    public function getIdJob(): ?Job
+    public function getJob(): ?Job
     {
-        return $this->id_job;
+        return $this->job;
     }
 
-    public function setIdJob(?Job $id_job): static
+    public function setJob(?Job $job): static
     {
-        $this->id_job = $id_job;
+        $this->job = $job;
 
         return $this;
     }
 
-    public function getIdApplicant(): ?User
+    public function getUser(): ?User
     {
-        return $this->id_applicant;
+        return $this->user;
     }
 
-    public function setIdApplicant(?User $id_applicant): static
+    public function setUser(?User $user): static
     {
-        $this->id_applicant = $id_applicant;
+        $this->user = $user;
+
+        return $this;
+    }
+
+    public function getCompany(): ?Company
+    {
+        return $this->company;
+    }
+
+    public function setCompany(?Company $company): static
+    {
+        $this->company = $company;
 
         return $this;
     }

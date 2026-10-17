@@ -31,9 +31,16 @@ class Company
     #[ORM\OneToMany(targetEntity: Job::class, mappedBy: 'id_company', orphanRemoval: true)]
     private Collection $jobs;
 
+    /**
+     * @var Collection<int, Application>
+     */
+    #[ORM\OneToMany(targetEntity: Application::class, mappedBy: 'company')]
+    private Collection $applications;
+
     public function __construct()
     {
         $this->jobs = new ArrayCollection();
+        $this->applications = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -89,7 +96,7 @@ class Company
     {
         if (!$this->jobs->contains($job)) {
             $this->jobs->add($job);
-            $job->setIdCompany($this);
+            $job->setCompany($this);
         }
 
         return $this;
@@ -99,8 +106,38 @@ class Company
     {
         if ($this->jobs->removeElement($job)) {
             // set the owning side to null (unless already changed)
-            if ($job->getIdCompany() === $this) {
-                $job->setIdCompany(null);
+            if ($job->getCompany() === $this) {
+                $job->setCompany(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Application>
+     */
+    public function getApplications(): Collection
+    {
+        return $this->applications;
+    }
+
+    public function addApplication(Application $application): static
+    {
+        if (!$this->applications->contains($application)) {
+            $this->applications->add($application);
+            $application->setCompany($this);
+        }
+
+        return $this;
+    }
+
+    public function removeApplication(Application $application): static
+    {
+        if ($this->applications->removeElement($application)) {
+            // set the owning side to null (unless already changed)
+            if ($application->getCompany() === $this) {
+                $application->setCompany(null);
             }
         }
 
