@@ -130,17 +130,21 @@ final class UserController extends AbstractController
         ) {
             throw $this->createAccessDeniedException('Token CSRF invalide.');
         }
-
+        $isSelfDelete = $user->getId() === $currentUser->getId();
         try {
-            if ($this->isGranted('ROLE_ADMIN')) {
-                $userRepository->deleteUser($user);
-                $this->addFlash('success', 'Utilisateur supprimé!');
-                return $this->redirectToRoute('app_admin_users');
+
+            if ($isSelfDelete) {
+                $userService->deleteUser($user, $currentUser);
+                
+                $response = $security->logout(false);
+                
+                $this->addFlash('success', 'Votre compte a été supprimé.');
+                return $response ?? $this->redirectToRoute('app_home');
             }
-            $userService->deleteUser($user, $currentUser);
-            $response = $security->logout(false);
-            $this->addFlash('success', 'Utilisateur supprimé!');
-            return $response ?? $this->redirectToRoute('app_home');
+            $userRepository->deleteUser($user);
+            $this->addFlash('success', 'Utilisateur supprimé !');
+
+            return $this->redirectToRoute('app_admin_users');
         } catch (\Throwable $th) {
             dd('' . $th->getMessage());
             $logger->error('Error during user delete: ' . $th->getMessage(), ['exception' => $th]);
