@@ -3,8 +3,8 @@
 {% block title %}Modifier mon profil — JobBoard{% endblock %}
 
 {% block body %}
-    <main class="profile-edit-page container">
 
+    <main class="profile-edit-page container">
         {% if is_granted('ROLE_ADMIN') %}
             <a class="profile-edit-back" href="{{ path('app_admin_users') }}">
                 <span aria-hidden="true">←</span> Retour aux utilisateurs

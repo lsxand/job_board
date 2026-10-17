@@ -219,6 +219,22 @@ button {
     background: #fff5f4;
 
     font-size: 13px;
+    max-width: 20vw;
+
+}
+
+.alert.alert-success {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+    border-left: 4px solid #10b981;
+}
+
+.flashes-messages {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    margin: 14px;
 }
 
 /* =========================================================

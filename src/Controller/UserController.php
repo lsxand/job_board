@@ -84,9 +84,8 @@ final class UserController extends AbstractController
                     return $this->redirectToRoute('app_admin_users');
                 }
                 $this->addFlash('success', 'Profil modifié avec succès!');
-                return $this->redirectToRoute('app_user_index');
+                return $this->redirectToRoute('app_user_dashboard');
             }
-            $this->addFlash('error', 'Une erreur est survenue.');
             return $this->render('user/edit.html.twig', [
                 'user' => $user,
                 'form' => $form,

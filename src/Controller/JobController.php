@@ -155,7 +155,7 @@ final class JobController extends AbstractController
             }
             if ($jobService->jobOwnedByCompany($job)) {
                 $jobService->applyJob($this->getUser(), $job);
-                $this->addFlash('success', 'Votre démarche à été bien été prise ene compte.');
+                $this->addFlash('success', 'Votre démarche à été bien été prise en compte.');
                 return $this->render('job/show.html.twig', [
                     'job' => $job,
                     'ownJob' => false
