@@ -6,10 +6,10 @@ use App\Entity\Application;
 use App\Entity\Company;
 use App\Entity\User;
 use App\Repository\CompanyRepository;
-use App\Repository\UserRepository;
 use App\Service\CompanyService;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -52,8 +52,29 @@ final class CompanyController extends AbstractController
         ]);
     }
 
+    // #[Route('/{id}/edit', name: 'app_company_udpate', methods: ['GET', 'PUt', 'POST'])]
+    // #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_COMPANY")'))]
+    // public function updateCompany(Company $company, CompanyService $companyService, LoggerInterface $logger): Response
+    // {
+    // try {
+    //     if (!$company instanceof Company) {
+    //         throw $this->createAccessDeniedException();
+    //     }
+    //     $companyService->updateCompany($company);
+    // } catch (\Throwable $th) {
+    //     $logger->error('Delete comany admin route: ' . $th->getMessage(), ['exception' => $th]);
+    //     $this->addFlash('error', 'Une erreur est survenue.');
+
+
+    // return $this->render('company/index.html.twig', [
+    //     'error' => 'Error: ' . $th->getMessage(),
+    //     'companies' => $companyRepository->findAll()
+    // ]);
+    //     }
+    // }
+
     #[Route('/{id}/delete', name: 'app_admin_company_delete', methods: ['POST'])]
-    #[IsGranted('ROLE_ADMIN')]
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_COMPANY")'))]
     public function deleteCompany(Company $company, Request $request, CompanyService $companyService, CompanyRepository $companyRepository, LoggerInterface $logger): Response
     {
         try {
@@ -61,10 +82,13 @@ final class CompanyController extends AbstractController
                 throw $this->createAccessDeniedException('Token CSRF invalide.');
             }
 
-            if (!$this->isGranted('ROLE_ADMIN')) {
-                throw $this->createAccessDeniedException('Vous ne pouvez supprimé cette company.');
+            if ($this->isGranted('ROLE_ADMIN')) {
+                $companyService->deleteCompany($company, null);
+                $this->addFlash('success', 'Entrepise supprimée!');
+                return $this->redirectToRoute('app_company_index');
             }
-            $companyService->deleteCompany($company);
+            $user = $this->getUser();
+            $companyService->deleteCompany($company, $user);
             $this->addFlash('success', 'Entrepise supprimée!');
             return $this->redirectToRoute('app_company_index');
 
@@ -80,22 +104,27 @@ final class CompanyController extends AbstractController
 
     #[Route('/candidate/{id}', name: 'app_company_show_candidate', requirements: ['id' => '\d+'], methods: ['GET'])]
     #[IsGranted('ROLE_COMPANY')]
-    public function showCandidate(User $user, LoggerInterface $logger): Response
+    public function showCandidate(Request $request, CompanyService $companyService, User $user, LoggerInterface $logger): Response
     {
         try {
-            return $this->render('user/show.html.twig', ['user' => $user]);
+            $application = $companyService->findApplication($request->query->get('application'));
+            return $this->render('user/show.html.twig', ['user' => $user, 'application' => $application]);
         } catch (\Throwable $th) {
+            dd(''. $th->getMessage(), [''=> $th]);
             $logger->error('Error on show candidate: ' . $th->getMessage(), ['exception' => $th]);
             $this->addFlash('error', 'Une erreur est survenue.');
             return $this->redirectToRoute('app_user_applications');
         }
-
     }
     // Remove Application of candidate
     #[Route('/application/{id}', name: 'app_company_delete_application', methods: ['POST', 'DELETE'])]
-    public function removeCandidate(Application $application, CompanyService $companyService, LoggerInterface $logger): Response
+    #[IsGranted('ROLE_COMPANY')]
+    public function removeCandidate(Request $request, Application $application, CompanyService $companyService, LoggerInterface $logger): Response
     {
         try {
+            if (!$this->isCsrfTokenValid('delete' . $application->getId(), $request->request->get('_token'))) {
+                throw $this->createAccessDeniedException('Token CSRF invalide.');
+            }
             $companyService->removeCandidate($application);
             $this->addFlash('success', 'Candidat supprimé!');
             return $this->redirectToRoute('app_user_applications');

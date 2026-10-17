@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Form\UserType;
 use App\Repository\UserRepository;
+use App\Service\UserService;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -44,29 +45,6 @@ final class UserController extends AbstractController
     {
         return $this->render('user/index.html.twig', [
             'user' => $this->getUser(),
-        ]);
-    }
-
-    #[Route('/{id}', name: 'app_user_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    #[IsGranted('ROLE_USER')]
-    public function show(User $user): Response
-    {
-        $currentUser = $this->getUser();
-
-        if (
-            !$currentUser instanceof User
-            || (
-                !$this->isGranted('ROLE_ADMIN')
-                && $user->getId() !== $currentUser->getId()
-            )
-        ) {
-            throw $this->createAccessDeniedException(
-                'Vous ne pouvez pas consulter le profil de cet utilisateur.'
-            );
-        }
-        $this->addFlash('error', 'Une erreur est survenue.');
-        return $this->render('user/show.html.twig', [
-            'user' => $user,
         ]);
     }
 
@@ -112,19 +90,21 @@ final class UserController extends AbstractController
                 'form' => $form,
             ]);
         } catch (\Throwable $th) {
+            dd($th->getMessage());
             $logger->error('Error during user update: ' . $th->getMessage(), ['exception' => $th]);
             $this->addFlash('error', 'Une erreur est survenue.');
-            return $this->redirectToRoute('app_dashboard');
+            return $this->redirectToRoute('app_job_index');
         }
     }
 
-    #[Route('/{id}', name: 'app_user_delete', requirements: ['id' => '\d+'], methods: ['POST', 'DELETE'])]
+    #[Route('/{id}/delete', name: 'app_user_delete', requirements: ['id' => '\d+'], methods: ['POST', 'DELETE'])]
     #[IsGranted(new Expression('is_granted("ROLE_USER") or is_granted("ROLE_COMPANY") or is_granted("ROLE_ADMIN")'))]
     public function delete(
         Request $request,
         User $user,
         UserRepository $userRepository,
         Security $security,
+        UserService $userService,
         LoggerInterface $logger
     ): Response {
         $currentUser = $this->getUser();
@@ -150,20 +130,18 @@ final class UserController extends AbstractController
             throw $this->createAccessDeniedException('Token CSRF invalide.');
         }
 
-
-
         try {
             if ($this->isGranted('ROLE_ADMIN')) {
                 $userRepository->deleteUser($user);
                 $this->addFlash('success', 'Utilisateur supprimé!');
                 return $this->redirectToRoute('app_admin_users');
             }
-
-            $userRepository->deleteUser($user);
+            $userService->deleteUser($user, $currentUser);
             $response = $security->logout(false);
             $this->addFlash('success', 'Utilisateur supprimé!');
             return $response ?? $this->redirectToRoute('app_home');
         } catch (\Throwable $th) {
+            dd(''. $th->getMessage());
             $logger->error('Error during user delete: ' . $th->getMessage(), ['exception' => $th]);
             $this->addFlash('error', 'Une erreur est survenue.');
             return $this->redirectToRoute('app_job_index');

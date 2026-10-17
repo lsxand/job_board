@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Application;
 use App\Entity\Company;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
@@ -27,7 +28,7 @@ class CompanyRepository extends ServiceEntityRepository
         return;
     }
 
-    public function removeCompany(Company $company, $user): void
+    public function removeCompany(Company $company, User $user): void
     {
         $this->entityManager->remove($company);
         $this->entityManager->remove($user);

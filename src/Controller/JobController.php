@@ -68,6 +68,13 @@ final class JobController extends AbstractController
     #[Route('/{id}', name: 'app_job_show', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function show(Job $job, JobRepository $jobRepository, JobService $jobService): Response
     {
+        if ($this->isGranted(('ROLE_ADMIN'))) {
+            return $this->render('job/show.html.twig', [
+                'job' => $job,
+                'allJobs' => $jobRepository->findAll(),
+                'ownJob' => true
+            ]);
+        }
         $user = $this->getUser();
         $ownJob = $jobService->checkJobOwner($user, $job);
         return $this->render('job/show.html.twig', [
@@ -141,25 +148,31 @@ final class JobController extends AbstractController
             if ($jobService->applyExist($job, $this->getUser())) {
                 $this->addFlash('error', 'Vous avez déjà postulé à ce job.');
                 return $this->render('job/show.html.twig', [
-                    'job' => $job
+                    'job' => $job,
+                    'ownJob' => false
+
                 ]);
             }
             if ($jobService->jobOwnedByCompany($job)) {
                 $jobService->applyJob($this->getUser(), $job);
                 $this->addFlash('success', 'Votre démarche à été bien été prise ene compte.');
                 return $this->render('job/show.html.twig', [
-                    'job' => $job
+                    'job' => $job,
+                    'ownJob' => false
                 ]);
             }
             $this->addFlash('error', 'Une erreur est survenue, votre démarche n\'a pas été prise en compte.');
             return $this->render('job/show.html.twig', [
-                'job' => $job
+                'job' => $job,
+                'ownJob' => false
+
             ]);
         } catch (\Throwable $th) {
             $logger->error('Error during delete job: ' . $th->getMessage(), ['exception' => $th]);
             $this->addFlash('error', 'Une erreur est survenue.');
             return $this->render('job/show.html.twig', [
-                'job' => $job
+                'job' => $job,
+                'ownJob' => false
             ]);
         }
     }

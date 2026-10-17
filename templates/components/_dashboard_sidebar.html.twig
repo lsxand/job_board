@@ -3,12 +3,10 @@
         JobBoard
     </a>
 
-    {% set current_dashboard_role = dashboard_role|default('candidate') %}
-
     <p class="dashboard-sidebar-label">
-        {% if current_dashboard_role == 'company' %}
+        {% if is_granted('ROLE_COMPANY')%}
             ESPACE ENTREPRISE
-        {% elseif current_dashboard_role == 'admin' %}
+        {% elseif is_granted('ROLE_ADMIN')%}
             ADMINISTRATION
         {% else %}
             ESPACE CANDIDAT
@@ -16,7 +14,7 @@
     </p>
 
     <nav class="dashboard-sidebar-nav" aria-label="Navigation du tableau de bord">
-        {% if current_dashboard_role == 'company' %}
+        {% if is_granted('ROLE_COMPANY') %}
             <a href="{{ path('app_user_edit', {id: app.user.id}) }}" class="dashboard-nav-link">
                 <span aria-hidden="true">♙</span>
                 Modifier mon profil
@@ -34,7 +32,7 @@
                 Candidatures reçues
             </a>
 
-        {% elseif current_dashboard_role == 'admin' %}
+        {% elseif is_granted('ROLE_ADMIN') %}
             <a href="{{ path('app_user_edit', {id: app.user.id}) }}" class="dashboard-nav-link">
                 <span aria-hidden="true">♙</span>
                 Modifier mon profil
@@ -90,9 +88,9 @@
                     {{ app.user.lastname|default('') }}
                 </strong>
                 <small>
-                    {% if current_dashboard_role == 'company' %}
+                    {% if is_granted('ROLE_COMPANY') %}
                         Espace entreprise
-                    {% elseif current_dashboard_role == 'admin' %}
+                    {% elseif is_granted('ROLE_ADMIN')%}
                         Administration
                     {% else %}
                         Espace candidat

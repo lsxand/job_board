@@ -59,15 +59,7 @@
                     <span class="company-information-label">Numéro SIRET</span>
                     <strong>{{ company.siret ?: 'Non renseigné' }}</strong>
                 </div>
-                <div class="company-information-row">
-                    <span class="company-information-label">Offres associées</span>
-                    <a
-                        class="company-jobs-link"
-                        href="{{ path('app_company_jobs', {id: company.id}) }}"
-                    >
-                        Voir les {{ company.jobs|length }} offres →
-                    </a>
-                </div>
+                <br>
             </aside>
         </div>
 

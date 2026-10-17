@@ -90,15 +90,22 @@
                                         </span>
 
 
-                            {# Boutons que j'ai ajouté pour tester! -------------------------------------------------------------------------------------- #}
-                                        <form action="{{ path('app_company_show_candidate', {id: application.user.id}) }}" method="get">
-                                            <button>Voir</button>
-                                        </form>
-                                            
-                                        <form action="{{ path('app_company_delete_application', { id: application.id }) }}" method="post">
-                                            <button>Supprimer</button>
-                                        </form>
-                            {# Boutons que j'ai ajouté pour tester! -------------------------------------------------------------------------------------- #}
+                                        {# Boutons que j'ai ajouté pour tester! -------------------------------------------------------------------------------------- #}
+                                        <div class="actions-container">
+                                            <form
+                                                action="{{ path('app_company_show_candidate', {id: application.user.id}) }}"
+                                                method="get"
+                                            >
+                                                <input type="hidden" name="application" value="{{ application.id }}">
+                                                <button type="submit" class="btn btn-primary">Voir</button>
+                                            </form>
+        
+                                            <form action="{{ path('app_company_delete_application', { id: application.id }) }}" method="post">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ application.id) }}">
+                                                <button type="submit" class="btn btn-danger">Supprimer</button>
+                                            </form>
+                                        </div>
+                                        {# Boutons que j'ai ajouté pour tester! -------------------------------------------------------------------------------------- #}
 
                                     </div>
                                 {% endfor %}
