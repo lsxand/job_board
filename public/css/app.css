@@ -3692,10 +3692,16 @@ a.dashboard-shortcut:hover {
 }
 
 button.delete-btn {
-    max-width: 10vw;
-    border: var(--danger);
+    min-width: 10vw;
+    border: var(--brown);
     border-radius: 9px;
+    background-color: var(--brown);
+}
+
+button.delete-btn:hover {
+    border: var(--danger);
     background-color: var(--danger);
+
 }
 
 .update-href {
@@ -5247,4 +5253,197 @@ button.delete-btn {
     .profile-edit-form .entity-form-submit {
         width: 100%;
     }
+}
+
+/* =========================================================
+   CORRECTIF CSS POUR LE DASHBOARD ENTREPRISE
+   ========================================================= */
+
+.dashboard-main {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    width: 100%;
+    min-width: 0;
+}
+
+.dashboard-page-heading h1 {
+    margin: 4px 0 8px;
+    color: var(--navy);
+    font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+    font-weight: 800;
+}
+
+.dashboard-page-heading p:not(.dashboard-sidebar-label) {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.98rem;
+}
+
+.dashboard-welcome-card {
+    padding: clamp(24px, 4vw, 36px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: linear-gradient(135deg, #ffffff 0%, #f7f3ee 100%);
+    box-shadow: 0 10px 30px rgba(13, 41, 72, 0.05);
+}
+
+.dashboard-welcome-card>div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.dashboard-eyebrow {
+    display: inline-block;
+    margin-bottom: 8px;
+    color: var(--brown);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.dashboard-welcome-card h2 {
+    margin: 0 0 10px;
+    color: var(--navy);
+    font-size: clamp(1.4rem, 2.5vw, 1.8rem);
+    font-weight: 800;
+}
+
+.dashboard-welcome-card p {
+    max-width: 580px;
+    margin: 0 0 22px;
+    color: #4c5967;
+    line-height: 1.6;
+}
+
+.dashboard-primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 12px 22px;
+    border-radius: 10px;
+    background: var(--navy);
+    color: #ffffff !important;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.dashboard-primary-button:hover {
+    background: var(--navy-dark);
+    transform: translateY(-1px);
+}
+
+.dashboard-section {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.dashboard-section-heading h2 {
+    margin: 0 0 4px;
+    color: var(--navy);
+    font-size: 1.3rem;
+    font-weight: 800;
+}
+
+.dashboard-section-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.dashboard-action-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+}
+
+.dashboard-action-card {
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    text-decoration: none;
+    box-shadow: 0 6px 20px rgba(13, 41, 72, 0.03);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.dashboard-action-card:hover {
+    border-color: #cbb8a9;
+    box-shadow: 0 12px 28px rgba(13, 41, 72, 0.09);
+    transform: translateY(-2px);
+}
+
+.dashboard-action-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+    background: #f4eee8;
+    color: var(--brown);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.dashboard-action-card h3 {
+    margin: 0 0 8px;
+    color: var(--navy);
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.dashboard-action-card p {
+    flex: 1;
+    margin: 0 0 18px;
+    color: #626f7e;
+    font-size: 0.88rem;
+    line-height: 1.55;
+}
+
+.dashboard-action-link {
+    display: inline-flex;
+    align-items: center;
+    color: var(--brown);
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+.dashboard-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 18px;
+    border: 1px solid #e5e0d8;
+    border-radius: 12px;
+    background: #fbfaf8;
+}
+
+.dashboard-note [aria-hidden="true"] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #e8e3dc;
+    color: var(--navy);
+    font-size: 0.8rem;
+    font-weight: 800;
+}
+
+.dashboard-note p {
+    margin: 0;
+    color: #626f7e;
+    font-size: 0.85rem;
+    line-height: 1.5;
 }

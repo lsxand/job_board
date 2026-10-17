@@ -5,8 +5,10 @@ namespace App\Controller;
 use App\Entity\Application;
 use App\Entity\Company;
 use App\Entity\User;
+use App\Form\CompanyType;
 use App\Repository\CompanyRepository;
 use App\Service\CompanyService;
+use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -52,26 +54,57 @@ final class CompanyController extends AbstractController
         ]);
     }
 
-    // #[Route('/{id}/edit', name: 'app_company_udpate', methods: ['GET', 'PUt', 'POST'])]
-    // #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_COMPANY")'))]
-    // public function updateCompany(Company $company, CompanyService $companyService, LoggerInterface $logger): Response
-    // {
-    // try {
-    //     if (!$company instanceof Company) {
-    //         throw $this->createAccessDeniedException();
-    //     }
-    //     $companyService->updateCompany($company);
-    // } catch (\Throwable $th) {
-    //     $logger->error('Delete comany admin route: ' . $th->getMessage(), ['exception' => $th]);
-    //     $this->addFlash('error', 'Une erreur est survenue.');
+    #[Route('/{id}/edit', name: 'app_company_udpate', methods: ['GET', 'PUT', 'POST'])]
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_COMPANY")'))]
+    public function updateCompany(Request $request, Company $company, CompanyService $companyService, CompanyRepository $companyRepository, EntityManagerInterface $entityManager, LoggerInterface $logger): Response
+    {
+        try {
+            $user = $companyService->recoverUserAssociate($company);
+            if ($request->isMethod('GET')) {
+                $company->getId();
+                $form = $this->createForm(CompanyType::class, $company);
+                $form->handleRequest($request);
+                return $this->render('company/edit.html.twig', [
+                    'company' => $company,
+                    'user' => $user,
+                    'form' => $form
+                ]);
+            }
+            $form = $this->createForm(CompanyType::class, $company);
+            $form->handleRequest($request);
+
+            if ($form->isSubmitted() && $form->isValid()) {
+                $entityManager->flush();
+                if ($this->isGranted('ROLE_ADMIN')) {
+                    $this->addFlash('success', 'Entreprise modifiée avec succès!');
+                    return $this->redirectToRoute('app_company_index');
+                }
+                $this->addFlash('success', 'Entreprise modifiée!');
+                return $this->render('company/index.html.twig', [
+                    'companies' => $companyRepository->findAll(),
+                    'user' => $user,
+                    'form' => $form
+                ]);
+            }
+            return $this->render('company/index.html.twig', [
+                'company' => $company,
+                'user' => $user,
+                'form' => $form
+            ]);
+        } catch (\Throwable $th) {
 
 
-    // return $this->render('company/index.html.twig', [
-    //     'error' => 'Error: ' . $th->getMessage(),
-    //     'companies' => $companyRepository->findAll()
-    // ]);
-    //     }
-    // }
+            dd('' . $th->getMessage());
+
+
+            $logger->error('Delete comany admin route: ' . $th->getMessage(), ['exception' => $th]);
+            $this->addFlash('error', 'Une erreur est survenue.');
+            return $this->render('company/show.html.twig', [
+                'company' => $company
+            ]);
+        }
+
+    }
 
     #[Route('/{id}/delete', name: 'app_admin_company_delete', methods: ['POST'])]
     #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_COMPANY")'))]
@@ -103,14 +136,14 @@ final class CompanyController extends AbstractController
     }
 
     #[Route('/candidate/{id}', name: 'app_company_show_candidate', requirements: ['id' => '\d+'], methods: ['GET'])]
-    #[IsGranted('ROLE_COMPANY')]
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_COMPANY")'))]
     public function showCandidate(Request $request, CompanyService $companyService, User $user, LoggerInterface $logger): Response
     {
         try {
             $application = $companyService->findApplication($request->query->get('application'));
             return $this->render('user/show.html.twig', ['user' => $user, 'application' => $application]);
         } catch (\Throwable $th) {
-            dd(''. $th->getMessage(), [''=> $th]);
+            dd('' . $th->getMessage(), ['' => $th]);
             $logger->error('Error on show candidate: ' . $th->getMessage(), ['exception' => $th]);
             $this->addFlash('error', 'Une erreur est survenue.');
             return $this->redirectToRoute('app_user_applications');
@@ -118,7 +151,7 @@ final class CompanyController extends AbstractController
     }
     // Remove Application of candidate
     #[Route('/application/{id}', name: 'app_company_delete_application', methods: ['POST', 'DELETE'])]
-    #[IsGranted('ROLE_COMPANY')]
+    #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_COMPANY")'))]
     public function removeCandidate(Request $request, Application $application, CompanyService $companyService, LoggerInterface $logger): Response
     {
         try {

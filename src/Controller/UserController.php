@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Form\UserType;
+use App\Repository\ApplicationRepository;
+use App\Repository\JobRepository;
 use App\Repository\UserRepository;
 use App\Service\UserService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -29,23 +31,23 @@ final class UserController extends AbstractController
     }
 
     #[Route('/dashboard', name: 'app_user_dashboard', methods: ['GET'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted(new Expression('is_granted("ROLE_USER") or is_granted("ROLE_COMPANY") or is_granted("ROLE_ADMIN")'))]
     public function dashboard(): Response
     {
-        if ($this->isGranted('ROLE_COMPANY') || $this->isGranted('ROLE_ADMIN')) {
-            throw $this->createAccessDeniedException();
+        if ($this->isGranted('ROLE_COMPANY')) {
+            return $this->render('dashboard/company.html.twig', [
+                'user' => $this->getUser(),
+            ]);
         }
-
-        return $this->render('dashboard/candidate.html.twig');
-    }
-
-    #[Route(name: 'app_user_index', methods: ['GET'])]
-    #[IsGranted('ROLE_USER')]
-    public function index(): Response
-    {
-        return $this->render('user/index.html.twig', [
+        if ($this->isGranted('ROLE_ADMIN')) {
+            return $this->render('dashboard/admin.html.twig', [
+                'user' => $this->getUser(),
+            ]);
+        }
+        return $this->render('dashboard/candidate.html.twig', [
             'user' => $this->getUser(),
         ]);
+
     }
 
     #[Route('/{id}/edit', name: 'app_user_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST', 'PUT'])]
@@ -141,7 +143,7 @@ final class UserController extends AbstractController
             $this->addFlash('success', 'Utilisateur supprimé!');
             return $response ?? $this->redirectToRoute('app_home');
         } catch (\Throwable $th) {
-            dd(''. $th->getMessage());
+            dd('' . $th->getMessage());
             $logger->error('Error during user delete: ' . $th->getMessage(), ['exception' => $th]);
             $this->addFlash('error', 'Une erreur est survenue.');
             return $this->redirectToRoute('app_job_index');
@@ -150,8 +152,14 @@ final class UserController extends AbstractController
 
     #[Route('/applications', name: 'app_user_applications', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
-    public function getApplication(UserRepository $userRepository): Response
+    public function getApplication(UserRepository $userRepository, JobRepository $jobRepository): Response
     {
+        if ($this->isGranted('ROLE_ADMIN')) {
+            // dd($jobRepository->findAll());
+            return $this->render('admin/applications.html.twig', [
+                'jobs' => $jobRepository->findAll()
+            ]);
+        }
         $currentUser = $this->getUser();
 
         if (!$currentUser instanceof User) {

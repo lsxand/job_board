@@ -48,14 +48,22 @@ class CompanyService
     public function removeCandidate(Application $application): void
     {
         if (!$application instanceof Application) {
-            throw new Exception('Object of Application::class expected', 1);
+            throw new Exception('Object of Application class expected', 1);
         }
         $this->companyRepository->removeCandidate($application);
         return;
     }
 
-    // public function updateComapny(Company $company): ?User
-    // {
+    public function recoverUserAssociate(Company $company): ?User
+    {
+        if (!$company instanceof Company) {
+            throw new Exception('Object of Company class expected', 1);
+        }
+        $user = $this->userRepository->findOneBy(['company' => $company->getId()]);
+        if (!$user) {
+            throw new Exception("User not found", 1);
+        }
+        return $user;
+    }
 
-    // }
 }

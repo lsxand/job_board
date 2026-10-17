@@ -60,6 +60,9 @@
                     <strong>{{ company.siret ?: 'Non renseigné' }}</strong>
                 </div>
                 <br>
+                <div class="company-information-row">
+                    <a class="update-href" href="{{ path('app_company_udpate', {id: company.id}) }}">Modifier l'entreprise</a>
+                </div>
             </aside>
         </div>
 

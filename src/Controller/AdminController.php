@@ -2,7 +2,7 @@
 
 namespace App\Controller;
 
-use App\Entity\Company;
+
 use App\Entity\Job;
 use App\Form\JobType;
 use App\Repository\CompanyRepository;
