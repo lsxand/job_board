@@ -17,6 +17,10 @@
                 <h1>{{ company.name }}</h1>
                 <p>Découvrez l'entreprise et explorez son univers professionnel.</p>
             </div>
+            {% if is_granted('ROLE_ADMIN') %}
+                {% include "company/_delete_form.html.twig" %}
+            {% endif %}
+
         </section>
 
         <div class="company-detail-grid">

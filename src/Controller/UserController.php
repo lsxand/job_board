@@ -27,7 +27,7 @@ final class UserController extends AbstractController
         ]);
     }
 
-    #[Route('/user/dashboard', name: 'app_dashboard', methods: ['GET'])]
+    #[Route('/dashboard', name: 'app_user_dashboard', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
     public function dashboard(): Response
     {

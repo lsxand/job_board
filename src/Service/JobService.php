@@ -46,6 +46,15 @@ final class JobService
         return $job;
     }
 
+    public function checkJobOwner(User $user, Job $job): bool
+    {
+        $company = $user->getCompany();
+        if ($job->getCompany()->getId() !== $company->getId()) {
+            return false;
+        }
+        return true;
+
+    }
     public function deleteJob(User $user, Job $job): void
     {
         $company = $user->getCompany();

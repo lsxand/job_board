@@ -542,7 +542,7 @@ button {
     color: #ffffff;
     background: var(--navy);
 
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
 
     transition:
@@ -3687,6 +3687,12 @@ a.dashboard-shortcut:hover {
 .company-mini-job-card:hover .company-mini-job-link {
     background: var(--navy-dark);
     color: #fff;
+}
+.comapny-btn-delete {
+    max-width: 10vw;
+    border: var(--danger);
+    border-radius: 9px;
+    background-color: var(--danger);
 }
 
 .company-mini-job-grid {

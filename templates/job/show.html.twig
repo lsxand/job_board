@@ -55,13 +55,16 @@
                     <small>Salaire annuel indiqué</small>
                 {% endif %}
             </div>
+            {% if is_granted('ROLE_ADMIN') or ownJob %}
+                {% include "job/_delete_form.html.twig" %}
+            {% endif %}
+
         </header>
 
         <div class="job-detail-layout">
             <article class="job-detail-panel">
                 <p class="job-detail-kicker">LE POSTE</p>
                 <h2>Description du poste</h2>
-                {% include "job/_delete_form.html.twig" %}
                 <div class="job-detail-description">
                     {{ job.description ?: 'Aucune description disponible pour cette offre.' }}
                 </div>

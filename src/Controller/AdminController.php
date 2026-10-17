@@ -17,11 +17,19 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 
-#[Route(path: "/admin", name: "app_admin")]
+#[Route(path: "/admin")]
+#[IsGranted('ROLE_ADMIN')]
+
 final class AdminController extends AbstractController
 {
+    #[Route('/dashboard', name: 'app_admin_dashboard', methods: ['GET'])]
+    public function dashboard(): Response
+    {
+        return $this->render('dashboard/candidate.html.twig');
+    }
+
+
     #[Route('/new/user', name: 'app_admin_new_user')]
-    #[IsGranted('ROLE_ADMIN')]
     public function newUser(Request $request, SecurityService $securityService, LoggerInterface $logger, UserRepository $userRepository): Response
     {
         if (!$request->isMethod('POST')) {
@@ -58,7 +66,6 @@ final class AdminController extends AbstractController
     }
 
     #[Route(path: '/new/job', name: 'app_admin_new_job', methods: ['GET', 'POST'])]
-    #[IsGranted('ROLE_ADMIN')]
     public function newJob(Request $request, CompanyRepository $companyRepository, JobRepository $jobRepository, LoggerInterface $logger): Response
     {
         try {

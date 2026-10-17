@@ -66,11 +66,14 @@ final class JobController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_job_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function show(Job $job, EntityManagerInterface $entityManager): Response
+    public function show(Job $job, JobRepository $jobRepository, JobService $jobService): Response
     {
+        $user = $this->getUser();
+        $ownJob = $jobService->checkJobOwner($user, $job);
         return $this->render('job/show.html.twig', [
             'job' => $job,
-            'allJobs' => $entityManager->getRepository(Job::class)->findAll(),
+            'allJobs' => $jobRepository->findAll(),
+            'ownJob' => $ownJob
         ]);
     }
 

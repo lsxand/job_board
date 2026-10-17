@@ -17,6 +17,10 @@
 
     <nav class="dashboard-sidebar-nav" aria-label="Navigation du tableau de bord">
         {% if current_dashboard_role == 'company' %}
+            <a href="{{ path('app_user_edit', {id: app.user.id}) }}" class="dashboard-nav-link">
+                <span aria-hidden="true">♙</span>
+                Modifier mon profil
+            </a>
             <a href="{{ path('app_company_index') }}" class="dashboard-nav-link">
                 <span aria-hidden="true">▦</span>
                 Entreprises
@@ -31,6 +35,10 @@
             </a>
 
         {% elseif current_dashboard_role == 'admin' %}
+            <a href="{{ path('app_user_edit', {id: app.user.id}) }}" class="dashboard-nav-link">
+                <span aria-hidden="true">♙</span>
+                Modifier mon profil
+            </a>
             <a href="{{ path('app_admin_users') }}" class="dashboard-nav-link">
                 <span aria-hidden="true">♙</span>
                 Utilisateurs
@@ -49,10 +57,6 @@
             </a>
 
         {% else %}
-            <a href="{{ path('app_dashboard') }}" class="dashboard-nav-link">
-                <span aria-hidden="true">⌂</span>
-                Mon tableau de bord
-            </a>
             <a href="{{ path('app_user_edit', {id: app.user.id}) }}" class="dashboard-nav-link">
                 <span aria-hidden="true">♙</span>
                 Modifier mon profil
@@ -69,25 +73,11 @@
                 <span aria-hidden="true">▦</span>
                 Entreprises
             </a>
-            <span class="dashboard-sidebar-disabled">Offres enregistrées</span>
+            {# <span class="dashboard-sidebar-disabled">Offres enregistrées</span>
             <span class="dashboard-sidebar-disabled">Mes documents</span>
-            <span class="dashboard-sidebar-disabled">Messagerie</span>
+            <span class="dashboard-sidebar-disabled">Messagerie</span> #}
         {% endif %}
     </nav>
-
-    {% if current_dashboard_role in ['company', 'admin'] %}
-        <div class="dashboard-sidebar-bottom">
-            <a href="{{ path('app_job_index') }}" class="dashboard-nav-link">
-                Retour au site
-            </a>
-
-            {% if app.user %}
-                <a href="{{ logout_path() }}" class="dashboard-nav-link dashboard-logout">
-                    Déconnexion
-                </a>
-            {% endif %}
-        </div>
-    {% endif %}
 
     {% if app.user %}
         <div class="dashboard-sidebar-heading">

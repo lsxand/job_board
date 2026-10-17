@@ -25,6 +25,15 @@ final class CompanyController extends AbstractController
             'companies' => $companyRepository->findAll(),
         ]);
     }
+    #[Route('/dashboard', name: 'app_company_dashboard', methods: ['GET'])]
+    #[IsGranted('ROLE_COMPANY')]
+    public function dashboard(): Response
+    {
+        if ($this->isGranted('ROLE_ADMIN')) {
+            throw $this->createAccessDeniedException();
+        }
+        return $this->render('dashboard/company.html.twig');
+    }
 
     #[Route('/{id}', name: 'app_company_show', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function show(Company $company): Response
@@ -88,7 +97,7 @@ final class CompanyController extends AbstractController
     {
         try {
             $companyService->removeCandidate($application);
-            $this->addFlash('success','Candidat supprimé!');
+            $this->addFlash('success', 'Candidat supprimé!');
             return $this->redirectToRoute('app_user_applications');
         } catch (\Throwable $th) {
             $logger->error('Error on delete application candidate: ' . $th->getMessage(), ['exception' => $th]);

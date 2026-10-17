@@ -1,11 +1,26 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}New Job{% endblock %}
+{% set dashboard_role = 'company' %}
+
+{% block title %}Créer une offre | JobBoard{% endblock %}
 
 {% block body %}
-    <h1>Create new Job</h1>
+<div class="dashboard-layout company-dashboard">
+    {% include 'components/_dashboard_sidebar.html.twig' %}
 
-    {{ include('job/_form.html.twig') }}
+    <main class="dashboard-main">
+        <header class="dashboard-page-heading">
+            <p class="dashboard-sidebar-label">ESPACE ENTREPRISE</p>
+            <h1>Créer une nouvelle offre</h1>
+            <p>Remplissez les informations ci-dessous pour publier votre opportunité.</p>
+        </header>
 
-    <a href="{{ path('app_job_index') }}">back to list</a>
+        <section class="dashboard-welcome-card" style="display: block;">
+        {{ include('user/_form.html.twig', {
+            'button_label': 'Enregistrer l\'offre',
+            'form_class': 'profile-edit-form'
+        }) }}
+        </section>
+    </main>
+</div>
 {% endblock %}
