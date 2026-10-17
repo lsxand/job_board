@@ -1,3 +1,27 @@
+
+# **JobBoard** 
+is a website that helps people find jobs and helps companies find the right people to hire.
+
+## How it works
+
+- **Job seekers** create a profile, browse job offers and apply in a few clicks.
+- **Companies** publish their openings, whether permanent, temporary, internships or freelance work, and review the applications they receive.
+- **Administrators** keep everything running smoothly by managing users, companies, offers and applications from one place.
+
+## What makes it useful
+
+- A simple, clear way to search and apply for jobs
+- Recruiters can view candidate profiles and contact details in one place
+- Everyone sees only what is relevant to their role
+- Users get clear confirmation messages after each action
+- Personal data is protected, and users can delete their account at any time
+
+## In one sentence
+
+*JobBoard brings job seekers and employers together on one simple, secure platform.*
+
+
+
 # Symfony Docker
 
 A [Docker](https://www.docker.com/)-based installer and runtime for the [Symfony](https://symfony.com) web framework,
@@ -11,12 +35,19 @@ against a local or a remote model, with an optional network sandbox.
 
 ## Getting Started
 
-1. If not already done, [install Docker Compose](https://docs.docker.com/compose/install/) (v2.10+)
-2. Run `docker compose build --pull --no-cache` to build fresh images
-3. Run `docker compose up --wait` to set up and start a fresh Symfony project
-4. Open `https://localhost` in your favorite web browser and [accept the auto-generated TLS certificate](https://stackoverflow.com/a/15076602/1352334)
-5. Run `docker compose down --remove-orphans` to stop the Docker containers.
+1. Run `git clone https://github.com/EpitechMscProPromo2029/T-WEB-501-REN-5-1-job_board-1.git` for clone the project.
+2. If not already done, [install Docker Compose](https://docs.docker.com/compose/install/) (v2.10+)
+3. Get yourself set up in the cloned project.
+4. Run `docker compose build --pull --no-cache` to build fresh images
+5. Run `docker compose up --wait` to set up and start a fresh Symfony project
+6. Run `docker compose exec php bash`
+7. On your PHP containre, run `php bin/console doctrine:fixtures:load` for load fixtures in the project.
+8. Open `https://localhost` in your favorite web browser and [accept the auto-generated TLS certificate](https://stackoverflow.com/a/15076602/1352334)
+9. Run `docker compose down --remove-orphans` to stop the Docker containers.
 
+
+## Infos
+For check password and email of fixtures user's, read the `DataFixtures.php` file.
 ## Features
 
 - Production, development and CI ready
