@@ -67,12 +67,12 @@ against a local or a remote model, with an optional network sandbox.
 7. Run `docker compose exec php bash`.
 8. Inside the PHP container, run `php bin/console doctrine:fixtures:load --env=dev --no-interaction` to load the fixtures in the project. (See [Infos](#infos) if that not work)
 9. Open `https://localhost` in your favorite web browser and [accept the auto-generated TLS certificate](https://stackoverflow.com/a/15076602/1352334).
-10. Run `docker compose down --remove-orphans` to stop the Docker containers.
+10. For check all identifier for each user, connect yourself with the admin account, id: `admin@test.com`, and all user password from fixtures is `123`
+11. Run `docker compose down --remove-orphans` to stop the Docker containers.
 
 ## Infos
 
 - For step 8, if you are in the developpement environment (`APP_ENV=dev`), run `php bin/console doctrine:fixtures:load` to load the fixtures.
-- To check the email addresses and passwords of fixture users, read the `DataFixtures.php` file.
 
 ## Features
 
