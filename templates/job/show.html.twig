@@ -71,16 +71,11 @@
                 <div class="job-detail-description">
                     {{ job.description ?: 'Aucune description disponible pour cette offre.' }}
                 </div>
-
+                
                 {% if not app.user %}
                     <a class="job-login-link" href="{{ path('secu.login') }}">
                         Se connecter pour postuler
                     </a>
-                {% elseif not ownJob %}
-                    <form action="{{ path('app_job_apply', {id: job.id}) }}" method="post">
-                        <input type="hidden" name="_token" value="{{ csrf_token('apply' ~ job.id) }}">
-                        <button class="job-login-link"> Postuler</button>
-                    </form>
                 {% endif %}
             </article>
 
