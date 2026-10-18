@@ -61,7 +61,7 @@ against a local or a remote model, with an optional network sandbox.
 1. Run `git clone https://github.com/EpitechMscProPromo2029/T-WEB-501-REN-5-1-job_board-1.git` to clone the project.
 2. If not already done, [install Docker Compose](https://docs.docker.com/compose/install/) (v2.10+).
 3. Get yourself set up in the cloned project.
-4. Create a file call `.env`, and past in the `.env.example` file. Update environments variables for more safety.
+4. Create a file call `.env`, and past in the `.env.example` file. Update database variables environment for more safety.
 5. Run `docker compose build --pull --no-cache` to build fresh images.
 6. Run `docker compose up --wait` to set up and start the project.
 7. Run `docker compose exec php bash`.
