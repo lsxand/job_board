@@ -10,6 +10,7 @@ use App\Repository\CompanyRepository;
 use App\Service\CompanyService;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Request;
@@ -38,11 +39,26 @@ final class CompanyController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_company_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function show(Company $company): Response
+    public function show(Company $company, CompanyService $companyService, LoggerInterface $logger): Response
     {
-        return $this->render('company/show.html.twig', [
-            'company' => $company,
-        ]);
+        try {
+            if (!$this->getUser()) {
+                return $this->render('company/show.html.twig', [
+                    'company' => $company,
+                    'myCompany' => false,
+                ]);
+            }
+            $myCompany = $companyService->checkOwnerCompany($this->getUser(), $company);
+            return $this->render('company/show.html.twig', [
+                'company' => $company,
+                'myCompany' => $myCompany,
+            ]);
+        } catch (\Throwable $th) {
+            dd('' . $th->getMessage());
+            $logger->error('Error during show company: ' . $th->getMessage(), ['exception' => $th]);
+            $this->addFlash('error', 'Une erreur est survenue.');
+            return $this->redirectToRoute('app_company_index');
+        }
     }
 
     #[Route('/{id}/jobs', name: 'app_company_jobs', methods: ['GET'])]
@@ -60,6 +76,7 @@ final class CompanyController extends AbstractController
     {
         try {
             $user = $companyService->recoverUserAssociate($company);
+            $myCompany = $companyService->checkOwnerCompany($this->getUser(), $company);
             if ($request->isMethod('GET')) {
                 $company->getId();
                 $form = $this->createForm(CompanyType::class, $company);
@@ -92,15 +109,11 @@ final class CompanyController extends AbstractController
                 'form' => $form
             ]);
         } catch (\Throwable $th) {
-
-
-            dd('' . $th->getMessage());
-
-
-            $logger->error('Delete comany admin route: ' . $th->getMessage(), ['exception' => $th]);
+            $logger->error('Delete company admin route: ' . $th->getMessage(), ['exception' => $th]);
             $this->addFlash('error', 'Une erreur est survenue.');
             return $this->render('company/show.html.twig', [
-                'company' => $company
+                'company' => $company,
+                'myCompany' => $myCompany
             ]);
         }
 

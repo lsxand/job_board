@@ -22,6 +22,14 @@ class CompanyService
     ) {
     }
 
+    public function checkOwnerCompany(User $user, Company $company): bool
+    {
+        if ($company->getId() === $user->getId()) {
+            return true;
+        }
+        return false;
+    }
+
     public function findApplication(int $id): ?Application
     {
         $application = $this->applicationRepository->find($id);

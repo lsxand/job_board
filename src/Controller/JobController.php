@@ -75,8 +75,8 @@ final class JobController extends AbstractController
                 'ownJob' => true
             ]);
         }
-        $user = $this->getUser();
-        $ownJob = $jobService->checkJobOwner($user, $job);
+        $ownJob = $jobService->checkJobOwner($this->getUser(), $job);
+
         return $this->render('job/show.html.twig', [
             'job' => $job,
             'allJobs' => $jobRepository->findAll(),
@@ -91,24 +91,30 @@ final class JobController extends AbstractController
         try {
             $tokenUser = $this->getUser()->getUserIdentifier();
             $user = $entityManager->getRepository(User::class)->findOneBy(['email' => $tokenUser]);
+            $form = $this->createForm(JobType::class, $job);
+            $form->handleRequest($request);
+            if ($this->isGranted('ROLE_ADMIN') || ($job->getCompany() === $user->getCompany())) {
+                if ($form->isSubmitted() && $form->isValid()) {
+                    $jobRepository->addJob($job);
+                    $this->addFlash('success', 'Job modifié avec succès!');
+                    return $this->redirectToRoute('app_job_index');
+                }
+                return $this->render('job/edit.html.twig', [
+                    'job' => $job,
+                    'form' => $form,
+                ]);
+            }
 
             if (!$user instanceof User || ($job->getCompany() !== $user->getCompany())) {
                 throw new Exception('A company only can update her jobs.', 1);
             }
-
-            $form = $this->createForm(JobType::class, $job);
-            $form->handleRequest($request);
-
-            if ($form->isSubmitted() && $form->isValid()) {
-                $jobRepository->addJob($job);
-                $this->addFlash('success', 'Job modifié avec succès!');
-                return $this->redirectToRoute('app_job_index');
-            }
+            
             return $this->render('job/edit.html.twig', [
                 'job' => $job,
                 'form' => $form,
             ]);
         } catch (\Throwable $th) {
+            dd('' . $th->getMessage());
             $logger->error('Error during job update: ' . $th->getMessage(), ['exception' => $th]);
             $this->addFlash('error', 'Une erreur est survenue.');
             return $this->redirectToRoute('app_job_index');
@@ -168,6 +174,7 @@ final class JobController extends AbstractController
 
             ]);
         } catch (\Throwable $th) {
+            dd($th->getMessage());
             $logger->error('Error during delete job: ' . $th->getMessage(), ['exception' => $th]);
             $this->addFlash('error', 'Une erreur est survenue.');
             return $this->render('job/show.html.twig', [
