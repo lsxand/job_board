@@ -65,13 +65,13 @@ against a local or a remote model, with an optional network sandbox.
 5. Run `docker compose build --pull --no-cache` to build fresh images.
 6. Run `docker compose up --wait` to set up and start the project.
 7. Run `docker compose exec php bash`.
-8. Inside the PHP container, run `php bin/console doctrine:fixtures:load` to load the fixtures in the project. (See [Infos](#infos) if that not work)
+8. Inside the PHP container, run `php bin/console doctrine:fixtures:load --env=dev --no-interaction` to load the fixtures in the project. (See [Infos](#infos) if that not work)
 9. Open `https://localhost` in your favorite web browser and [accept the auto-generated TLS certificate](https://stackoverflow.com/a/15076602/1352334).
 10. Run `docker compose down --remove-orphans` to stop the Docker containers.
 
 ## Infos
 
-- For step 8, if you are in the production environment (`APP_ENV=prod`), run `php bin/console doctrine:fixtures:load --env=dev --no-interaction` to load the fixtures.
+- For step 8, if you are in the developpement environment (`APP_ENV=dev`), run `php bin/console doctrine:fixtures:load` to load the fixtures.
 - To check the email addresses and passwords of fixture users, read the `DataFixtures.php` file.
 
 ## Features
